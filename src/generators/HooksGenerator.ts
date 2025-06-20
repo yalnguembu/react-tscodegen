@@ -78,12 +78,12 @@ export class HooksGenerator extends BaseGenerator {
     let indexFileContent = '// Auto-generated React Query hooks from API spec\n\n';
     
     this._generatedHooks.forEach((content, name) => {
-      const fileName = `${this.toKebabCase(name)}.ts`;
+      const fileName = `use${this.toCamelCase(name)}.ts`;
       const filePath = fs.joinPath(hooksDir, fileName);
       
       fs.writeFile(filePath, content);
       
-      indexFileContent += `export * from './${this.toKebabCase(name)}';\n`;
+      indexFileContent += `export * from './use${this.toCamelCase(name)}';\n`;
     });
     
     this.createIndexFile(hooksDir, indexFileContent, fs);
@@ -184,7 +184,7 @@ export class HooksGenerator extends BaseGenerator {
     
     const resourceName = serviceName.replace('Service', '');
     const serviceLower = serviceName.charAt(0).toLowerCase() + serviceName.slice(1);
-    const serviceFile = this.toKebabCase(serviceName);
+    const serviceFile = this.toCamelCase(serviceName);
       // Generate imports
     let importedTypes = new Set<string>();
     matches.forEach(match => {

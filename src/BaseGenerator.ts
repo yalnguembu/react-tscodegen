@@ -139,7 +139,7 @@ export abstract class BaseGenerator {
       templates: {},
       naming: {
         conventions: {
-          file: 'kebab-case',
+          file: 'PascalCase',
           class: 'PascalCase',
           interface: 'PascalCase',
           function: 'camelCase'

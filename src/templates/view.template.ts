@@ -1,9 +1,19 @@
-// Template for generating view classes with embedded schemas (data handling only)
+// Template for generating view classes with embedded schemas (data handling only) with metadata
+
+// Metadata for view templates
+export const VIEW_TEMPLATE_METADATA = {
+  extension: ".view.ts",
+  indexImportPattern: "export * from './{fileName}';",
+  importStatements: [
+    "import { z } from 'zod';",
+    "import { {{typeName}} } from '../{{typesPath}}/{{typeName}}';",
+    "import { {{typeName}}Schema } from '../{{schemasPath}}';"
+  ]
+};
 
 export const VIEW_CLASS_TEMPLATE = `{{imports}}
 
 // Auto-generated view class for {{entityName}} - Safe data handling from API
-import { z } from 'zod';
 
 // Embedded Zod schema for {{entityName}}View validation
 {{zodSchema}}

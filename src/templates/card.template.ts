@@ -1,4 +1,19 @@
-// Template for generating card components
+// Template for generating card components with metadata
+
+// Metadata for card templates
+export const CARD_TEMPLATE_METADATA = {
+  extension: ".card.tsx",
+  indexImportPattern: "export * from './{fileName}';",
+  importStatements: [
+    "import React from 'react';",
+    "import { {{entityName}} } from '../{{typesPath}}';",
+    "import { {{entityName}}View } from '../{{viewsPath}}';",
+    "import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';",
+    "import { Button } from '@/components/ui/button';",
+    "import { Badge } from '@/components/ui/badge';",
+    "import { Eye, Edit, Trash2 } from 'lucide-react';"
+  ]
+};
 
 export const CARD_COMPONENT_TEMPLATE = `{{imports}}
 
@@ -24,65 +39,75 @@ export function {{entityName}}Card({
   const viewInstance = new {{entityName}}View(data);
   
   return (
-    <div className={\`{{entityNameLower}}-card \${compact ? 'compact' : ''} \${className}\`}>
-      <div className="card-header">
-        <h3 className="card-title">{{cardTitle}}</h3>
-        {showActions && (
-          <div className="card-actions">
-            {onView && (
-              <button 
-                onClick={() => onView(data)}
-                className="btn btn-sm btn-outline"
-                title="View Details"
-              >
-                👁️
-              </button>
-            )}
-            {onEdit && (
-              <button 
-                onClick={() => onEdit(data)}
-                className="btn btn-sm btn-outline"
-                title="Edit"
-              >
-                ✏️
-              </button>
-            )}
-            {onDelete && (
-              <button 
-                onClick={() => onDelete(data)}
-                className="btn btn-sm btn-outline btn-danger"
-                title="Delete"
-              >
-                🗑️
-              </button>
+    <Card className={\`\${compact ? 'h-auto' : ''} \${className}\`}>
+      <CardHeader className={compact ? 'pb-2' : ''}>
+        <div className="flex justify-between items-start">
+          <div className="flex-1">
+            <CardTitle className={compact ? 'text-base' : 'text-lg'}>{{cardTitle}}</CardTitle>
+            {!compact && (
+              <CardDescription>
+                {{entityName}} Details
+              </CardDescription>
             )}
           </div>
-        )}
-      </div>
+          {showActions && (
+            <div className="flex gap-1">
+              {onView && (
+                <Button 
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onView(data)}
+                  title="View Details"
+                >
+                  <Eye className="h-4 w-4" />
+                </Button>
+              )}
+              {onEdit && (
+                <Button 
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onEdit(data)}
+                  title="Edit"
+                >
+                  <Edit className="h-4 w-4" />
+                </Button>
+              )}
+              {onDelete && (
+                <Button 
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onDelete(data)}
+                  title="Delete"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      </CardHeader>
       
-      <div className="card-content">
+      <CardContent className={compact ? 'py-2' : ''}>
+        <div className={compact ? 'space-y-1' : 'space-y-2'}>
 {{cardFields}}
-      </div>
+        </div>
+      </CardContent>
       
       {!compact && (
-        <div className="card-footer">
-          <small className="text-muted">
+        <CardFooter className="pt-2">
+          <Badge variant="outline" className="text-xs">
             {{entityName}} • Last updated: {new Date().toLocaleDateString()}
-          </small>
-        </div>
+          </Badge>
+        </CardFooter>
       )}
-    </div>
+    </Card>
   );
 }`;
 
-export const CARD_IMPORTS_TEMPLATE = `import React from 'react';
-import { {{entityName}} } from '../types';
-import { {{entityName}}View } from '../views';`;
-
-export const CARD_FIELD_TEMPLATE = `        <div className="field">
-          <span className="field-label">{{fieldLabel}}:</span>
-          <span className="field-value">{viewInstance.get{{capitalizedPropName}}()}</span>
-        </div>`;
+export const CARD_FIELD_TEMPLATE = `          <div className="flex justify-between items-center">
+            <span className="text-sm font-medium text-muted-foreground">{{fieldLabel}}:</span>
+            <span className="text-sm">{viewInstance.get{{capitalizedPropName}}()}</span>
+          </div>`;
 
 export const CARD_INDEX_TEMPLATE = `// Auto-generated card components for displaying entity data
 

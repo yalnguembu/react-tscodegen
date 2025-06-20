@@ -74,14 +74,12 @@ export class GenerateCommand extends BaseCommand {
       errors: [],
       statistics: {
         totalFiles: generated.size,
-        typesCount: 0, // Will be calculated by strategy
-        schemasCount: 0,
+        entitiesCount: 0,
         servicesCount: 0,
         hooksCount: 0,
         componentsCount: 0,
         mocksCount: 0,
         fakesCount: 0,
-        viewsCount: 0,
         executionTime: 0
       }
     };
@@ -99,10 +97,8 @@ export class GenerateAllCommand extends BaseCommand {
   async execute(): Promise<GenerationResult> {
     const { APIContractBuilder: APIContractBuilder } = await import('../APIContractBuilder.js');
     const builder = new APIContractBuilder(this.spec, this.basePath, {
-      types: true,
-      schemas: true,
+      entities: true,
       services: true,
-      views: true,
       hooks: this.options.hooks || false,
       components: this.options.components || false,
       mocks: this.options.mocks || false,
@@ -118,14 +114,12 @@ export class GenerateAllCommand extends BaseCommand {
       errors: [],
       statistics: {
         totalFiles: generated.size,
-        typesCount: 0, // Will be calculated by strategy
-        schemasCount: 0,
+        entitiesCount: 0,
         servicesCount: 0,
         hooksCount: 0,
         componentsCount: 0,
         mocksCount: 0,
         fakesCount: 0,
-        viewsCount: 0,
         executionTime: 0
       }
     };

@@ -1,12 +1,23 @@
-// Template for generating mock server
+// Template for generating mock server with metadata
 
-export const MOCK_SERVER_TEMPLATE = `import express from 'express';
-import cors from 'cors';
-import bodyParser from 'body-parser';
-import morgan from 'morgan';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
-import { createSuccessResponse, createErrorResponse, createPaginatedResponse } from './response-utils';
+// Metadata for mock templates
+export const MOCK_TEMPLATE_METADATA = {
+  extension: "-mock.ts",
+  indexImportPattern: "export * from './{fileName}';",
+  importStatements: [
+    "import express from 'express';",
+    "import cors from 'cors';",
+    "import bodyParser from 'body-parser';",
+    "import morgan from 'morgan';",
+    "import { fileURLToPath } from 'url';",
+    "import { dirname, join } from 'path';",
+    "import { createSuccessResponse, createErrorResponse, createPaginatedResponse } from './response-utils';",
+    "import { ResponseUtils } from './response-utils';",
+    "import { {{typeName}} } from '../{{typesPath}}';"
+  ]
+};
+
+export const MOCK_SERVER_TEMPLATE = `{{imports}}
 
 // In-memory data store for persistent mock data
 class MockDataStore {

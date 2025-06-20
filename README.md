@@ -7,27 +7,37 @@ A modern, enterprise-grade TypeScript code generator that transforms OpenAPI spe
 This enhanced generator creates comprehensive, modular code from your OpenAPI specification:
 
 ### Core Generation
-- **TypeScript interfaces** - Complete type definitions with proper inheritance
-- **Zod validation schemas** - Runtime type checking and validation  
+- **Entities** - Unified TypeScript types, Zod schemas, and data-safe view classes in organized directories
 - **API service classes** - HTTP client services with error handling
-- **Data-safe view classes** - Secure data access objects with getters and validation
 - **React Query hooks** - Modern data fetching with caching and mutations
 - **React components** - Card, list, and form components for rapid UI development
 - **Mock services** - Realistic fake data generators for development and testing
 
 ### Architecture Enhancements
+- **Unified Entities Structure** - Single generator creates types, schemas, and views in organized directories
 - **Enhanced Base Generator** - Modern OOP foundation with template engine
 - **Swagger Parser Integration** - Robust OpenAPI spec parsing with dereferencing
 - **Template System** - Modular template architecture for customization
 - **Component Separation** - Clear separation between data logic and presentation
 - **Type Safety** - End-to-end type safety from API to UI components
 
-## 🎯 Component Generation Strategy
+## 🎯 Entity Generation Strategy
+
+### Entities Directory Structure
+```
+entities/
+├── EntityName/
+│   ├── schema.ts    # Zod schema + inferred TypeScript type
+│   ├── view.ts      # Data-safe view class (for GET responses only)
+│   └── index.ts     # Re-exports
+└── index.ts         # All entity exports
+```
 
 ### Views (Data-Safe Classes)
-- Generate data-safe classes for secure API data handling
+- Generated **only for entities that appear in GET response schemas**
 - Provide getters with null safety and default values
-- No React components - pure data logic only
+- Include validation methods, update helpers, and API serialization
+- Pure data logic - no React dependencies
 
 ### Components
 - **Card Components** - Display individual entities with actions
@@ -43,21 +53,10 @@ This enhanced generator creates comprehensive, modular code from your OpenAPI sp
 npm run build
 node dist/index.js all --spec api-specification.yaml --outDir src
 
-# Generate specific components
+# Generate specific modules
+node dist/index.js entities --spec api-specification.yaml --outDir src
 node dist/index.js components --spec api-specification.yaml --outDir src
-node dist/index.js views --spec api-specification.yaml --outDir src
-```
-
-### Demo Commands
-```bash
-# Test component generation
-npm run demo:components
-
-# Test view generation  
-npm run demo:views
-
-# Full generation test
-npm run test:generation
+node dist/index.js services --spec api-specification.yaml --outDir src
 ```
 
 ## 📋 CLI Commands
@@ -67,15 +66,13 @@ npm run test:generation
 node dist/index.js <command> [options]
 
 Commands:
-  all [options]         Generate all API contracts (types, schemas, services, hooks, components)
-  types [options]       Generate TypeScript types from OpenAPI schemas
-  schemas [options]     Generate Zod schemas from OpenAPI schemas  
+  all [options]         Generate all API contracts (entities, services, hooks, components, mocks, fake data)
+  entities [options]    Generate unified entities (types, schemas, views) from OpenAPI schemas
   services [options]    Generate API service classes from OpenAPI paths
-  views [options]       Generate view helper classes from OpenAPI schemas
-  mocks [options]       Generate API mock services from OpenAPI paths
-  fakes-data [options]  Generate fake data generators from OpenAPI schemas
   hooks [options]       Generate React Query hooks from API services
   components [options]  Generate React components (cards, lists, forms) from OpenAPI schemas
+  mocks [options]       Generate API mock services from OpenAPI paths
+  fakes-data [options]  Generate fake data generators from OpenAPI schemas
 ```
 
 ### Common Options
@@ -93,18 +90,18 @@ Commands:
 
 ```
 <output-dir>/
-├── types/api/           # TypeScript interfaces
-│   ├── user.ts
-│   ├── club.ts
-│   └── index.ts
-├── schemas/            # Zod validation schemas
-│   ├── user-schema.ts
-│   └── index.ts
+├── entities/           # Unified entity structure
+│   ├── User/
+│   │   ├── schema.ts   # Zod schema + TypeScript type
+│   │   ├── view.ts     # Data-safe view class (if GET endpoint exists)
+│   │   └── index.ts    # Re-exports
+│   ├── Club/
+│   │   ├── schema.ts
+│   │   ├── view.ts
+│   │   └── index.ts
+│   └── index.ts        # All entity exports
 ├── services/           # API service classes  
 │   ├── user-service.ts
-│   └── index.ts
-├── views/              # Data-safe view classes
-│   ├── user-view.ts
 │   └── index.ts
 ├── hooks/              # React Query hooks
 │   ├── use-user.ts
@@ -125,32 +122,34 @@ Commands:
 │   │   │   └── index.ts
 │   │   └── index.ts
 │   └── index.ts
-└── mocks/              # Mock services and data
-    ├── user-mock.ts
+├── mocks/              # Mock services and data
+│   ├── user-mock.ts
+│   └── index.ts
+└── fake-data/          # Fake data generators
+    ├── user-fake.ts
     └── index.ts
-```
-  mock-server/    # Mock API server with realistic fake data
-    fake-data/    # Fake data generators
-    response-utils/  # Response utilities for wrapping responses
 ```
 
 ## Usage Examples
 
-### Using Generated Hooks
+### Using Generated Entity Schema & Type
+```typescript
+import { User, UserSchema } from './entities/User';
 
-```tsx
-import { useGetUsers, useCreateUser } from './hooks/user-hooks';
-
-function UsersList() {
-  const { data, isLoading } = useGetUsers();
-  return /* render users */;
+// Use the type for function parameters
+function updateUser(user: User) {
+  // Validate at runtime
+  const result = UserSchema.safeParse(user);
+  if (!result.success) {
+    throw new Error('Invalid user data');
+  }
+  // ... rest of logic
 }
-
-function CreateUserForm() {## 💡 Usage Examples
+```
 
 ### Using Generated View Classes (Data-Safe)
 ```typescript
-import { UserView } from './views/user-view';
+import { UserView } from './entities/User';
 
 function UserProfile({ userData }: { userData: User }) {
   const userView = new UserView(userData);
@@ -160,6 +159,11 @@ function UserProfile({ userData }: { userData: User }) {
       <h1>{userView.getFullName()}</h1>  {/* Safe getter with fallbacks */}
       <p>{userView.getEmail()}</p>
       <p>Status: {userView.hasField('status') ? userView.getStatus() : 'Unknown'}</p>
+      
+      {/* Validation methods */}
+      {UserView.validate(userData) && (
+        <p>Valid user data!</p>
+      )}
       
       {/* Convert to API payload when needed */}
       <button onClick={() => api.updateUser(userView.toApiPayload())}>
@@ -375,19 +379,30 @@ Example `config.json`:
   "output": {
     "default": "./src",
     "description": "Base output directory for all generated files"
-  },
-  "paths": {
-    "types": {
-      "default": "types/api",
-      "description": "Output directory for generated types"
-    },
-    "schemas": {
-      "default": "schemas",
-      "description": "Output directory for generated schemas"
+  },  "paths": {
+    "entities": {
+      "default": "entities",
+      "description": "Output directory for generated entities (types, schemas, views)"
     },
     "services": {
-      "default": "services/api",
+      "default": "services",
       "description": "Output directory for generated services"
+    },
+    "hooks": {
+      "default": "hooks",
+      "description": "Output directory for generated React Query hooks"
+    },
+    "components": {
+      "default": "components",
+      "description": "Output directory for generated React components"
+    },
+    "mocks": {
+      "default": "mocks",
+      "description": "Output directory for generated mock services"
+    },
+    "fakesData": {
+      "default": "fake-data",
+      "description": "Output directory for generated fake data"
     }
   },
   "templates": {
@@ -509,3 +524,49 @@ All notable changes are documented in the [CHANGELOG.md](CHANGELOG.md) file.
 - Components are now organized in cards/, lists/, and forms/ subdirectories
 - Enhanced base generator requires all generators to implement abstract methods
 - Template variable names updated for consistency
+
+## 🔄 Migration from v2.x to v3.x
+
+If you're upgrading from a previous version that used separate `types`, `schemas`, and `views` generators, here's how to migrate:
+
+### Breaking Changes
+1. **CLI Commands**: Replace separate commands with unified `entities` command
+   ```bash
+   # Old (v2.x)
+   node dist/index.js types --spec api-spec.yaml --outDir src
+   node dist/index.js schemas --spec api-spec.yaml --outDir src  
+   node dist/index.js views --spec api-spec.yaml --outDir src
+   
+   # New (v3.x)
+   node dist/index.js entities --spec api-spec.yaml --outDir src
+   ```
+
+2. **Import Paths**: Update your imports to use the new entity structure
+   ```typescript
+   // Old (v2.x)
+   import { User } from './types/api/user';
+   import { UserSchema } from './schemas/user-schema';
+   import { UserView } from './views/user-view';
+   
+   // New (v3.x)
+   import { User, UserSchema } from './entities/User/schema';
+   import { UserView } from './entities/User/view';
+   // Or use the index file
+   import { User, UserSchema, UserView } from './entities/User';
+   ```
+
+3. **Directory Structure**: The new structure organizes related files together
+   ```
+   Old:        New:
+   types/      entities/
+   schemas/ →    EntityName/
+   views/          schema.ts  (type + schema)
+                   view.ts    (if GET endpoint exists)
+                   index.ts   (re-exports)
+   ```
+
+### Migration Steps
+1. **Clean old directories**: Remove old `types/`, `schemas/`, `views/` directories
+2. **Regenerate**: Run `node dist/index.js entities` to create new structure
+3. **Update imports**: Use find/replace to update import paths in your codebase
+4. **Update all command**: The `all` command now includes entities automatically

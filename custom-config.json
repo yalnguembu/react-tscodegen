@@ -1,25 +1,93 @@
 {
-  "outputDir": "./custom-output",
+  "outputDir": "./src",
   "apiSpec": "./api-specification.yaml",
   "paths": {
-    "components": "custom-components",
-    "services": "custom-services"
+    "types": "types/api",
+    "schemas": "schemas",
+    "services": "services/api",
+    "hooks": "hooks/api",
+    "components": "components/features",
+    "forms": "components/forms",
+    "lists": "components/lists",
+    "views": "views/api",
+    "mocks": "mocks",
+    "fakesData": "fake-data"
   },
   "templates": {
     "form": {
-      "template": "./custom-templates/form.template.ts",
-      "metadata": "./custom-templates/form.metadata.ts"
+      "template": "./generator/src/templates/custom-form.template.ts",
+      "metadata": "./generator/src/templates/custom-form.metadata.ts"
     },
     "list": {
-      "template": "./custom-templates/list.template.ts",
-      "metadata": "./custom-templates/list.metadata.ts"
+      "template": "./generator/src/templates/custom-list.template.ts",
+      "metadata": "./generator/src/templates/custom-list.metadata.ts"
+    },
+    "card": {
+      "template": "./generator/src/templates/custom-card.template.ts",
+      "metadata": "./generator/src/templates/custom-card.metadata.ts"
+    },
+    "hook": {
+      "template": "./generator/src/templates/hook.template.ts",
+      "metadata": "./generator/src/templates/hook.metadata.ts"
+    },
+    "service": {
+      "template": "./generator/src/templates/service.template.ts",
+      "metadata": "./generator/src/templates/service.metadata.ts"
+    },
+    "view": {
+      "template": "./generator/src/templates/view.template.ts",
+      "metadata": "./generator/src/templates/view.metadata.ts"
+    },
+    "mock": {
+      "template": "./generator/src/templates/mock.template.ts",
+      "metadata": "./generator/src/templates/mock.metadata.ts"
+    },
+    "fakeData": {
+      "template": "./generator/src/templates/fake-data.template.ts",
+      "metadata": "./generator/src/templates/fake-data.metadata.ts"
     }
   },
   "options": {
+    "typesGeneration": {
+      "enumAsUnion": true,
+      "generateInterfaces": true,
+      "includeDescriptions": true
+    },
+    "schemasGeneration": {
+      "addTypeAnnotations": true,
+      "generateSchemaExports": true
+    },
+    "servicesGeneration": {
+      "useAxios": true,
+      "includeComments": true,
+      "addTypeAnnotations": true
+    },
+    "hooksGeneration": {
+      "useReactQuery": true,
+      "includeInfiniteQueries": true,
+      "includeMutations": true,
+      "servicesInputPath": null
+    },
     "componentsGeneration": {
       "useReactHookForm": true,
       "generateForms": true,
-      "generateLists": true
+      "generateLists": true,
+      "generateCards": true,
+      "includeFormValidation": true,
+      "useShadcnComponents": true
+    },
+    "viewsGeneration": {
+      "generateHelpers": true,
+      "includeFormatters": true
+    },
+    "mocksGeneration": {
+      "generateExpressServer": true,
+      "includeDelays": true,
+      "useStatusCodes": true
+    },
+    "fakesDataGeneration": {
+      "useFakerJs": true,
+      "generateConsistentData": true
     }
   }
 }

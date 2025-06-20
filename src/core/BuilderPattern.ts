@@ -27,23 +27,13 @@ export class ApiContractBuilderDirector {
     return this;
   }
 
-  enableTypes(): ApiContractBuilderDirector {
-    this.options.types = true;
-    return this;
-  }
-
-  enableSchemas(): ApiContractBuilderDirector {
-    this.options.schemas = true;
+  enableEntities(): ApiContractBuilderDirector {
+    this.options.entities = true;
     return this;
   }
 
   enableServices(): ApiContractBuilderDirector {
     this.options.services = true;
-    return this;
-  }
-
-  enableViews(): ApiContractBuilderDirector {
-    this.options.views = true;
     return this;
   }
 
@@ -69,10 +59,8 @@ export class ApiContractBuilderDirector {
 
   enableAll(): ApiContractBuilderDirector {
     return this
-      .enableTypes()
-      .enableSchemas()
+      .enableEntities()
       .enableServices()
-      .enableViews()
       .enableHooks()
       .enableComponents()
       .enableMocks()
@@ -107,8 +95,7 @@ export class ApiContractBuilderDirector {
   static createForFrontendDevelopment(spec: OpenApiSpec, basePath: string): ApiContractBuilderDirector {
     return new ApiContractBuilderDirector(spec)
       .setBasePath(basePath)
-      .enableTypes()
-      .enableSchemas()
+      .enableEntities()
       .enableServices()
       .enableHooks()
       .enableComponents()
@@ -118,8 +105,7 @@ export class ApiContractBuilderDirector {
   static createForBackendTesting(spec: OpenApiSpec, basePath: string): ApiContractBuilderDirector {
     return new ApiContractBuilderDirector(spec)
       .setBasePath(basePath)
-      .enableTypes()
-      .enableSchemas()
+      .enableEntities()
       .enableMocks()
       .enableFakesData()
       .useParallelStrategy();
@@ -128,7 +114,7 @@ export class ApiContractBuilderDirector {
   static createMinimal(spec: OpenApiSpec, basePath: string): ApiContractBuilderDirector {
     return new ApiContractBuilderDirector(spec)
       .setBasePath(basePath)
-      .enableTypes()
+      .enableEntities()
       .enableServices()
       .useSequentialStrategy();
   }

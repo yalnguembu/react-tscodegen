@@ -18,14 +18,12 @@ export interface GenerationResult {
 
 export interface GenerationStatistics {
   totalFiles: number;
-  typesCount: number;
-  schemasCount: number;
+  entitiesCount: number;
   servicesCount: number;
   hooksCount: number;
   componentsCount: number;
   mocksCount: number;
   fakesCount: number;
-  viewsCount: number;
   executionTime: number;
 }
 
@@ -78,14 +76,12 @@ export class SequentialGenerationStrategy implements GenerationStrategy {
     
     return {
       totalFiles: generated.size,
-      typesCount: keys.filter(key => key.includes('type') || key.endsWith('dto')).length,
-      schemasCount: keys.filter(key => key.includes('schema')).length,
       servicesCount: keys.filter(key => key.includes('service')).length,
       hooksCount: keys.filter(key => key.includes('hook')).length,
       componentsCount: keys.filter(key => key.includes('component') || key.includes('form') || key.includes('list')).length,
       mocksCount: keys.filter(key => key.includes('mock')).length,
       fakesCount: keys.filter(key => key.includes('fake')).length,
-      viewsCount: keys.filter(key => key.includes('view')).length,
+      entitiesCount: keys.filter(key => key.includes('entities')).length,
       executionTime
     };
   }
@@ -171,14 +167,12 @@ export class ParallelGenerationStrategy implements GenerationStrategy {
     
     return {
       totalFiles: generated.size,
-      typesCount: keys.filter(key => key.includes('type') || key.endsWith('dto')).length,
-      schemasCount: keys.filter(key => key.includes('schema')).length,
       servicesCount: keys.filter(key => key.includes('service')).length,
       hooksCount: keys.filter(key => key.includes('hook')).length,
       componentsCount: keys.filter(key => key.includes('component') || key.includes('form') || key.includes('list')).length,
       mocksCount: keys.filter(key => key.includes('mock')).length,
       fakesCount: keys.filter(key => key.includes('fake')).length,
-      viewsCount: keys.filter(key => key.includes('view')).length,
+      entitiesCount: keys.filter(key => key.includes('entities')).length,
       executionTime
     };
   }

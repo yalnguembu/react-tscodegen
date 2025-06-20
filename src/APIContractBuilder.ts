@@ -96,10 +96,8 @@ export class APIContractBuilder extends BaseGenerator {
    */
   private hasSpecificGeneratorOption(): boolean {
     return !!(
-      this.options.types ||
-      this.options.schemas ||
       this.options.services ||
-      this.options.views ||
+      this.options.entities ||
       this.options.hooks ||
       this.options.components ||
       this.options.mocks ||

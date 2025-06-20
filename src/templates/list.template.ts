@@ -1,12 +1,41 @@
-// Template for generating React list components
+// Template for generating React list components with metadata
 // These template strings are processed by the contract-builder.ts
 
+// Metadata for list templates
+export const LIST_TEMPLATE_METADATA = {
+  extension: ".list.tsx",
+  indexImportPattern: "export * from './{fileName}';",
+  importStatements: [
+    "import { useState } from 'react';",
+    "import { {{typeName}} } from '../{{typesPath}}';",
+    "import { Button } from '@/components/ui/button';",
+    "import { Input } from '@/components/ui/input';",
+    "import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';",
+    "import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';",
+    "import { Badge } from '@/components/ui/badge';",
+    "import { Skeleton } from '@/components/ui/skeleton';"
+  ]
+};
+
+// Metadata for list component templates
+export const LIST_COMPONENT_TEMPLATE_METADATA = {
+  extension: ".list.tsx",
+  indexImportPattern: "export * from './{fileName}';",
+  importStatements: [
+    "import React from 'react';",
+    "import { {{itemType}} } from '../{{typesPath}}';",
+    "import { {{cardComponentName}} } from './{{cardsPath}}/{{cardComponentFile}}';",
+    "import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';",
+    "import { Badge } from '@/components/ui/badge';",
+    "import { Button } from '@/components/ui/button';",
+    "import { Skeleton } from '@/components/ui/skeleton';",
+    "import { AlertCircle, RefreshCw } from 'lucide-react';",
+    "import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';"
+  ]
+};
+
 // Template for a list component
-export const LIST_TEMPLATE = `
-import { useState } from 'react';
-import { {{typeName}} } from '../types';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+export const LIST_TEMPLATE = `{{imports}}
 
 interface {{typeName}}ListProps {
   data: {{typeName}}[];
@@ -38,97 +67,111 @@ export function {{typeName}}List({
       )
     : data;
 
-  return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-xl font-bold">{{humanizedName}} List</h2>
-        <div className="flex gap-2">
-          <Input
-            placeholder="Search..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="max-w-xs"
-          />
-        </div>
-      </div>
+  if (isLoading) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>{{humanizedName}} List</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Skeleton className="h-10 w-full" />
+          <div className="space-y-2">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-16 w-full" />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
-      {isLoading ? (
-        <div className="text-center py-4">Loading...</div>
-      ) : (
-        <div className="border rounded-md overflow-hidden">
-          <table className="min-w-full divide-y">
-            <thead className="bg-muted">
-              <tr>
-                {{tableHeaders}}
-                <th className="px-4 py-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {filteredData.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
-                    No {{humanizedName.toLowerCase()}} found.
-                  </td>
-                </tr>
-              ) : (
-                filteredData.map((item) => (
-                  <tr key={item.id || Math.random()}>
-                    {{tableRows}}
-                    <td className="px-4 py-2">
-                      <div className="flex gap-2">
-                        {onEdit && (
-                          <Button size="sm" variant="outline" onClick={() => onEdit(item)}>
-                            Edit
-                          </Button>
-                        )}
-                        {onDelete && (
-                          <Button size="sm" variant="destructive" onClick={() => onDelete(item)}>
-                            Delete
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex justify-between items-center">
+          <CardTitle>{{humanizedName}} List</CardTitle>
+          <Badge variant="secondary">{filteredData.length} items</Badge>
         </div>
-      )}
-      
-      {/* Pagination controls */}
-      {totalPages > 1 && (
-        <div className="flex justify-center gap-2 mt-4">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => onPageChange?.(currentPage - 1)}
-            disabled={currentPage <= 1}
-          >
-            Previous
-          </Button>
-          <span className="px-4 py-2">
-            Page {currentPage} of {totalPages}
-          </span>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => onPageChange?.(currentPage + 1)}
-            disabled={currentPage >= totalPages}
-          >
-            Next
-          </Button>
-        </div>
-      )}
-    </div>
+        <Input
+          placeholder="Search {{humanizedName.toLowerCase()}}..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="max-w-sm"
+        />
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {{tableHeaders}}
+              <TableHead>Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredData.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                  No {{humanizedName.toLowerCase()}} found.
+                </TableCell>
+              </TableRow>
+            ) : (
+              filteredData.map((item) => (
+                <TableRow key={item.id || Math.random()}>
+                  {{tableRows}}
+                  <TableCell>
+                    <div className="flex gap-2">
+                      {onEdit && (
+                        <Button size="sm" variant="outline" onClick={() => onEdit(item)}>
+                          Edit
+                        </Button>
+                      )}
+                      {onDelete && (
+                        <Button size="sm" variant="destructive" onClick={() => onDelete(item)}>
+                          Delete
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+        
+        {/* Pagination controls */}
+        {totalPages > 1 && (
+          <div className="flex justify-center gap-2 mt-6">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => onPageChange?.(currentPage - 1)}
+              disabled={currentPage <= 1}
+            >
+              Previous
+            </Button>
+            <Badge variant="outline" className="px-3 py-1">
+              Page {currentPage} of {totalPages}
+            </Badge>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => onPageChange?.(currentPage + 1)}
+              disabled={currentPage >= totalPages}
+            >
+              Next
+            </Button>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }`;
 
 // Template for table header
-export const TABLE_HEADER_TEMPLATE = `<th className="px-4 py-2">{{headerName}}</th>`;
+export const TABLE_HEADER_TEMPLATE = `<TableHead>{{headerName}}</TableHead>`;
 
 // Template for table row
-export const TABLE_ROW_TEMPLATE = `<td className="px-4 py-2">{{cellValue}}</td>`;
+export const TABLE_ROW_TEMPLATE = `<TableCell>{{cellValue}}</TableCell>`;
 
 // Template for generating list components for GET method responses
 
@@ -162,62 +205,86 @@ export function {{entityName}}List({
   
   if (loading) {
     return (
-      <div className={\`{{entityNameLower}}-list loading \${className}\`}>
-        <div className="loading-spinner">
-          <div className="spinner"></div>
-          <p>Loading {{entityNameLower}}...</p>
-        </div>
-      </div>
+      <Card className={className}>
+        <CardHeader>
+          <CardTitle>Loading {{entityNameLower}}...</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-24 w-full" />
+          ))}
+        </CardContent>
+      </Card>
     );
   }
 
   if (error) {
     return (
-      <div className={\`{{entityNameLower}}-list error \${className}\`}>
-        <div className="error-message">
-          <h3>Error loading {{entityNameLower}}</h3>
-          <p>{error}</p>
-          {onRefresh && (
-            <button onClick={onRefresh} className="btn btn-primary">
-              Try Again
-            </button>
-          )}
-        </div>
-      </div>
+      <Card className={className}>
+        <CardContent className="pt-6">
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Error loading {{entityNameLower}}</AlertTitle>
+            <AlertDescription className="mt-2">
+              {error}
+              {onRefresh && (
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={onRefresh}
+                  className="mt-2"
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Try Again
+                </Button>
+              )}
+            </AlertDescription>
+          </Alert>
+        </CardContent>
+      </Card>
     );
   }
 
   if (!items || items.length === 0) {
     return (
-      <div className={\`{{entityNameLower}}-list empty \${className}\`}>
-        <div className="empty-state">
-          <h3>No {{entityNameLower}} found</h3>
-          <p>There are no items to display.</p>
+      <Card className={className}>
+        <CardHeader>
+          <CardTitle>{{listTitle}}</CardTitle>
+        </CardHeader>
+        <CardContent className="text-center py-8">
+          <p className="text-muted-foreground mb-4">No {{entityNameLower}} found</p>
+          <p className="text-sm text-muted-foreground mb-4">There are no items to display.</p>
           {onRefresh && (
-            <button onClick={onRefresh} className="btn btn-outline">
+            <Button variant="outline" onClick={onRefresh}>
+              <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
-            </button>
+            </Button>
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <div className={\`{{entityNameLower}}-list \${compact ? 'compact' : ''} \${className}\`}>
-      <div className="list-header">
-        <div className="list-info">
-          <h2>{{listTitle}}</h2>
-          <span className="item-count">{items.length} item{items.length !== 1 ? 's' : ''}</span>
+    <Card className={className}>
+      <CardHeader>
+        <div className="flex justify-between items-center">
+          <div>
+            <CardTitle>{{listTitle}}</CardTitle>
+            <Badge variant="secondary" className="mt-2">
+              {items.length} item{items.length !== 1 ? 's' : ''}
+            </Badge>
+          </div>
+          {onRefresh && (
+            <Button variant="outline" size="sm" onClick={onRefresh}>
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Refresh
+            </Button>
+          )}
         </div>
-        {onRefresh && (
-          <button onClick={onRefresh} className="btn btn-outline btn-sm">
-            🔄 Refresh
-          </button>
-        )}
-      </div>
+      </CardHeader>
       
-      <div className="list-content">
+      <CardContent className="space-y-4">
         {items.map((item, index) => (
           <{{cardComponentName}}
             key={{{keyField}} || index}
@@ -229,20 +296,10 @@ export function {{entityName}}List({
             showActions={showActions}
           />
         ))}
-      </div>
-      
-      <div className="list-footer">
-        <p className="text-muted">
-          Showing {items.length} {{entityNameLower}}{items.length !== 1 ? 's' : ''}
-        </p>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }`;
-
-export const LIST_IMPORTS_TEMPLATE = `import React from 'react';
-import { {{itemType}} } from '../types';
-import { {{cardComponentName}} } from './{{cardComponentFile}}';`;
 
 export const LIST_INDEX_TEMPLATE = `// Auto-generated list components for GET method responses
 

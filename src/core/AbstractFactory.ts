@@ -16,32 +16,22 @@ export abstract class GeneratorFactory {
     this.options = options;
   }
 
-  abstract createTypesGenerator(): BaseGenerator;
-  abstract createSchemasGenerator(): BaseGenerator;
+  abstract createEntitiesGenerator(): BaseGenerator;
   abstract createServicesGenerator(): BaseGenerator;
   abstract createHooksGenerator(): BaseGenerator;
   abstract createComponentsGenerator(): BaseGenerator;
-  abstract createViewsGenerator(): BaseGenerator;
   abstract createMocksGenerator(): BaseGenerator;
   abstract createFakesDataGenerator(): BaseGenerator;
 
   createGenerators(): Map<string, BaseGenerator> {
     const generators = new Map<string, BaseGenerator>();
-
-    if (this.shouldCreateGenerator('types')) {
-      generators.set('types', this.createTypesGenerator());
-    }
-    
-    if (this.shouldCreateGenerator('schemas')) {
-      generators.set('schemas', this.createSchemasGenerator());
-    }
     
     if (this.shouldCreateGenerator('services')) {
       generators.set('services', this.createServicesGenerator());
     }
     
-    if (this.shouldCreateGenerator('views')) {
-      generators.set('views', this.createViewsGenerator());
+    if (this.shouldCreateGenerator('entities')) {
+      generators.set('views', this.createEntitiesGenerator());
     }
     
     if (this.shouldCreateGenerator('hooks')) {

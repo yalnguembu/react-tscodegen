@@ -721,11 +721,24 @@ components:
     SeasonInput:
       type: object
       properties:
-        name: { type: string }
-        start_date: { type: string, format: date }
-        end_date: { type: string, format: date }
-        status: { type: string, enum: [draft, upcoming, current, paused, completed] }
-      required: [name, start_date, end_date]
+        name:
+          type: string
+          description: "Season name"
+        startDate:
+          type: string
+          format: date
+          description: "Season start date"
+        endDate:
+          type: string
+          format: date
+          description: "Season end date"
+        isActive:
+          type: boolean
+          description: "Whether the season is active"
+      required:
+        - name
+        - startDate
+        - endDate
 
     ClubInput:
       type: object

@@ -1,23 +1,39 @@
-// Template for generating React form components
+// Template for generating React form components with metadata
 // These template strings are processed by the contract-builder.ts
 
+// Metadata for form templates
+export const FORM_TEMPLATE_METADATA = {
+  extension: ".form.tsx",
+  indexImportPattern: "export * from './{fileName}';",
+  importStatements: [
+    "import React, { useEffect } from 'react';",
+    "import { useForm } from 'react-hook-form';",
+    "import { zodResolver } from '@hookform/resolvers/zod';",
+    "import { {{typeName}} } from '../../../{{typesPath}}/{{typeName}}';",
+    "import { {{schemaName}} } from '../../../{{schemasPath}}/{{schemaFile}}';",
+    "import { Button } from '@/components/ui/button';",
+    "import {",
+    "  Form,",
+    "  FormControl,",
+    "  FormDescription,",
+    "  FormField,",
+    "  FormItem,",
+    "  FormLabel,",
+    "  FormMessage,",
+    "} from '@/components/ui/form';",
+    "import { Input } from '@/components/ui/input';",
+    "import {",
+    "  Select,",
+    "  SelectContent,",
+    "  SelectItem,",
+    "  SelectTrigger,",
+    "  SelectValue,",
+    "} from '@/components/ui/select';"
+  ]
+};
+
 // Template for a create form component
-export const CREATE_FORM_TEMPLATE = `
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { {{schemaName}} } from '../schemas/{{schemaFile}}';
-import { {{typeName}} } from '../types';
-import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+export const CREATE_FORM_TEMPLATE = `{{imports}}
 
 interface {{typeName}}CreateFormProps {
   onSubmit: (data: {{typeName}}) => void;
@@ -49,23 +65,7 @@ export function {{typeName}}CreateForm({ onSubmit, isLoading = false }: {{typeNa
 }`;
 
 // Template for an edit form component
-export const EDIT_FORM_TEMPLATE = `
-import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { {{schemaName}} } from '../schemas/{{schemaFile}}';
-import { {{typeName}} } from '../types';
-import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+export const EDIT_FORM_TEMPLATE = `{{imports}}
 
 interface {{typeName}}EditFormProps {
   data: {{typeName}};
@@ -114,7 +114,7 @@ export const FORM_FIELD_TEMPLATE = `
         <Input 
           placeholder="{{fieldPlaceholder}}"
           type="{{fieldType}}"
-          required={{{fieldRequired}}}
+          required={ {{fieldRequired}} }
           {...field} 
         />
       </FormControl>

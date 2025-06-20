@@ -52,10 +52,9 @@ async function main() {
   const argv = await yargs(hideBin(process.argv))
     .usage('Usage: $0 <command> --spec <path-to-spec-file> --outDir <output-directory>')
     .command('services', 'Generate API service classes from OpenAPI paths')
-    .command('schemas', 'Generate Zod schemas from OpenAPI schemas')
     .command('hooks', 'Generate React Query hooks from API services')
     .command('components', 'Generate React components (forms and lists) from OpenAPI schemas')
-    .command('views', 'Generate view helper classes from OpenAPI schemas')
+    .command('entities', 'Generate entities classes from OpenAPI schemas')
     .command('mocks', 'Generate API mock services from OpenAPI paths')
     .command('fakes-data', 'Generate fake data generators from OpenAPI schemas')
     .command('all', 'Generate all of the above (default if no command specified)')
@@ -128,7 +127,8 @@ async function main() {
       hooks: hooks || command === 'hooks',
       components: components || command === 'components',
       mocks: command === 'mocks',
-      fakesData: command === 'fakes-data'
+      fakesData: command === 'fakes-data',
+      entities: command === 'entities'
     };
 
     // If the command is 'all', enable all options
@@ -137,6 +137,7 @@ async function main() {
       options.components = true;
       options.mocks = true;
       options.fakesData = true;
+      options.entities = true;
     }
 
     // Use Builder Pattern to create the contract builder

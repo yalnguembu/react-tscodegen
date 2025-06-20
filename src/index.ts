@@ -6,17 +6,13 @@ import { fileURLToPath } from "url"
 import { dirname } from "path"
 import { load as yamlLoad } from "js-yaml"
 import SwaggerParser from "@apidevtools/swagger-parser"
-// import { ApiContractBuilder } from "./APIContractBuilder.js"
 import { NodeFileSystem } from "./FileSystem.js"
-import { GeneratorOptions, OpenApiSpec } from "./types.js"
-import { TypesGenerator } from "./generators/TypesGenerator.js"
-import { SchemasGenerator } from "./generators/SchemasGenerator.js"
-import { ServicesGenerator } from "./generators/ServicesGenerator.js"
+import { GeneratorOptions, GeneratorType, OpenApiSpec } from "./types.js"
 import { HooksGenerator } from "./generators/HooksGenerator.js"
 import { ComponentsGenerator } from "./generators/ComponentsGenerator.js"
-import { ViewsGenerator } from "./generators/ViewsGenerator.js"
 import { MocksGenerator } from "./generators/MocksGenerator.js"
 import { FakesDataGenerator } from "./generators/FakesDataGenerator.js"
+import { EntitiesGenerator } from "./generators/EntitiesGenerator.js"
 
 // Get the equivalent of __dirname in ESM
 const __filename = fileURLToPath(import.meta.url)
@@ -87,10 +83,7 @@ interface GeneratorConfig {
 }
 
 interface GenerationCounts {
-  types: number
-  schemas: number
   services: number
-  views: number
   hooks: number
   components: {
     list: number
@@ -99,6 +92,7 @@ interface GenerationCounts {
   }
   mocks: number
   fakesData: number
+  entities: number
 }
 
 interface GeneratorInstance {
@@ -210,22 +204,13 @@ class FileDisplayer {
 }
 
 // Generator factory
-class GeneratorFactory {
-  static createGenerator(
-    type: string,
+class GeneratorFactory {  static createGenerator(
+    type: GeneratorType,
     spec: OpenApiSpec,
     outputPath: string,
     options?: any
   ): GeneratorInstance {
     switch (type) {
-      case 'types':
-        return new TypesGenerator(spec, outputPath)
-      case 'schemas':
-        return new SchemasGenerator(spec, outputPath)
-      case 'services':
-        return new ServicesGenerator(spec, outputPath)
-      case 'views':
-        return new ViewsGenerator(spec, outputPath)
       case 'hooks':
         return new HooksGenerator(spec, outputPath)
       case 'components':
@@ -234,6 +219,8 @@ class GeneratorFactory {
         return new MocksGenerator(spec, outputPath)
       case 'fakesData':
         return new FakesDataGenerator(spec, outputPath)
+      case 'entities':
+        return new EntitiesGenerator(spec, outputPath)
       default:
         throw new Error(`Unknown generator type: ${type}`)
     }
@@ -276,9 +263,8 @@ class ApiGenerator {
 
   private logGenerationStep(step: number, title: string): void {
     console.log(`\n--- Step ${step}: ${title}... ---`)
-  }
-  private async generateSingleType(
-    type: string,
+  }  private async generateSingleType(
+    type: GeneratorType,
     spec: OpenApiSpec,
     outputPath: string,
     fs: NodeFileSystem,
@@ -313,14 +299,10 @@ class ApiGenerator {
     } catch (error) {
       console.log("No services found in output directory, generating from spec instead")
     }
-  }
-
-  private displayGenerationSummary(counts: GenerationCounts): void {
+  }  private displayGenerationSummary(counts: GenerationCounts): void {
     console.log("\n=== API Contract Generation Summary ===")
-    console.log(`Generated ${counts.types} TypeScript Types (for all entities)`)
-    console.log(`Generated ${counts.schemas} Zod Schemas (for validation)`)
+    console.log(`Generated ${counts.entities} Entities (unified types, schemas, and views)`)
     console.log(`Generated ${counts.services} API Services`)
-    console.log(`Generated ${counts.views} View Models (for GET responses only)`)
     console.log(`Generated ${counts.hooks} React Query Hooks`)
     console.log(`Generated ${counts.components.list} List Components (for GET responses)`)
     console.log(`Generated ${counts.components.createForm} Create Forms (for POST request bodies)`)
@@ -329,45 +311,34 @@ class ApiGenerator {
     console.log(`Generated ${counts.fakesData} Fake Data Generators`)
     console.log("\nGeneration completed successfully!")
   }
-
   async generateAll(options: GeneratorOptions): Promise<void> {
     const { spec, outputPath, fs } = await this.setupGeneration(options)
     
     console.log("\n=== Generating All API Contracts ===\n")
 
     const counts: GenerationCounts = {
-      types: 0,
-      schemas: 0,
       services: 0,
-      views: 0,
       hooks: 0,
       components: { list: 0, createForm: 0, editForm: 0 },
       mocks: 0,
       fakesData: 0,
+      entities: 0,
     }
 
-    // Generate all types in sequence
-    this.logGenerationStep(1, "Generating TypeScript Types")
-    counts.types = await this.generateSingleType('types', spec, outputPath, fs)
-    console.log(`✓ Generated ${counts.types} TypeScript types`)
+    // Generate entities (unified types, schemas, and views)
+    this.logGenerationStep(1, "Generating Entities (Types, Schemas & Views)")
+    counts.entities = await this.generateSingleType('entities', spec, outputPath, fs)
+    console.log(`✓ Generated ${counts.entities} entities with unified structure`)
 
-    this.logGenerationStep(2, "Generating Zod Schemas")
-    counts.schemas = await this.generateSingleType('schemas', spec, outputPath, fs)
-    console.log(`✓ Generated ${counts.schemas} Zod schemas`)
-
-    this.logGenerationStep(3, "Generating API Services")
+    this.logGenerationStep(2, "Generating API Services")
     counts.services = await this.generateSingleType('services', spec, outputPath, fs)
     console.log(`✓ Generated ${counts.services} API services`)
 
-    this.logGenerationStep(4, "Generating View Models")
-    counts.views = await this.generateSingleType('views', spec, outputPath, fs)
-    console.log(`✓ Generated ${counts.views} view models (for GET responses only)`)
-
-    this.logGenerationStep(5, "Generating React Query Hooks")
+    this.logGenerationStep(3, "Generating React Query Hooks")
     counts.hooks = await this.generateSingleType('hooks', spec, outputPath, fs, options)
     console.log(`✓ Generated ${counts.hooks} React Query hooks`)
     
-    this.logGenerationStep(6, "Generating React Components")
+    this.logGenerationStep(4, "Generating React Components")
     const componentOptions = {
       generateForms: options.forms !== undefined ? options.forms : true,
       generateLists: options.list !== undefined ? options.list : true,
@@ -392,11 +363,11 @@ class ApiGenerator {
     console.log(`✓ Generated ${counts.components.createForm} create forms (for POST request bodies)`)
     console.log(`✓ Generated ${counts.components.editForm} edit forms (for PUT/PATCH request bodies)`)
 
-    this.logGenerationStep(7, "Generating API Mocks")
+    this.logGenerationStep(5, "Generating API Mocks")
     counts.mocks = await this.generateSingleType('mocks', spec, outputPath, fs)
     console.log(`✓ Generated ${counts.mocks} API mocks`)
 
-    this.logGenerationStep(8, "Generating Fake Data")
+    this.logGenerationStep(6, "Generating Fake Data")
     counts.fakesData = await this.generateSingleType('fakesData', spec, outputPath, fs)
     console.log(`✓ Generated ${counts.fakesData} fake data generators`)
 
@@ -413,21 +384,13 @@ class ApiGenerator {
     let displayName = type
 
     switch (type) {
-      case 'types':
-        count = await this.generateSingleType('types', spec, outputPath, fs)
-        console.log(`✓ Generated ${count} TypeScript types`)
-        break
-      case 'schemas':
-        count = await this.generateSingleType('schemas', spec, outputPath, fs)
-        console.log(`✓ Generated ${count} Zod schemas`)
+      case 'entities':
+        count = await this.generateSingleType('entities', spec, outputPath, fs)
+        console.log(`✓ Generated ${count} entities (unified types, schemas, and views)`)
         break
       case 'services':
         count = await this.generateSingleType('services', spec, outputPath, fs)
         console.log(`✓ Generated ${count} API services`)
-        break
-      case 'views':
-        count = await this.generateSingleType('views', spec, outputPath, fs)
-        console.log(`✓ Generated ${count} view models (for GET responses only)`)
         break
       case 'hooks':
         count = await this.generateSingleType('hooks', spec, outputPath, fs, options)
@@ -503,26 +466,20 @@ class CLISetup {
     this.program
       .name("generate-api")
       .description("API Contract Generator for OpenAPI specifications")
-      .version("0.0.1")
-
-    // All command
+      .version("0.0.1")    // All command
     this.program
       .command("all")
-      .description("Generate all API contracts (types, schemas, services, hooks, components)")
+      .description("Generate all API contracts (entities, services, hooks, components, mocks, fake data)")
       .option("-s, --spec <path>", "Path to the OpenAPI specification file (YAML or JSON)", config.spec?.default)
       .option("-o, --outDir <directory>", "Output directory for generated files", config.output?.default)
       .option("--hooks [path]", "Generate React hooks for API services (specify output path or use default)")
       .option("--components [path]", "Generate React components (forms and lists) (specify output path or use default)")
       .action(async (options) => {
         await this.apiGenerator.generateAll(options)
-      })
-
-    // Individual generators
+      })// Individual generators
     const generators = [
-      { name: 'types', description: 'Generate TypeScript types from OpenAPI schemas' },
-      { name: 'schemas', description: 'Generate Zod schemas from OpenAPI schemas' },
+      { name: 'entities', description: 'Generate unified entities (types, schemas, and views) from OpenAPI schemas' },
       { name: 'services', description: 'Generate API service classes from OpenAPI paths' },
-      { name: 'views', description: 'Generate view helper classes from OpenAPI schemas' },
       { name: 'mocks', description: 'Generate API mock services from OpenAPI paths' },
       { name: 'fakes-data', description: 'Generate fake data generators from OpenAPI schemas' }
     ]

@@ -1,32 +1,37 @@
 {
   "spec": {
     "default": "./api-specification.yaml"
-  },
-  "output": {
+  },  "output": {
     "default": "./frontend/src"
   },
+  "lib": {
+    "utils": "@/lib/utils"
+  },
   "paths": {
-    "types": "types/api",
+    "types": "types",
     "schemas": "schemas",
-    "services": "services/api",
-    "hooks": "hooks/api",
-    "components": "components/api",
-    "views": "views/api",
+    "services": "services",
+    "hooks": "hooks",
+    "components": "components",
+    "views": "views",
     "mocks": "mocks",
-    "fakesData": "fake-data"
+    "fakesData": "fake-data",
+    "entities": "entities"
   },
   "components": {
     "forms": "forms",
     "lists": "lists"
-  },
-  "templates": {
+  },  "templates": {
     "hook": "src/templates/hook.template.ts",
     "service": "src/templates/service.template.ts",
     "form": "src/templates/form.template.ts",
     "list": "src/templates/list.template.ts",
     "view": "src/templates/view.template.ts",
     "mock": "src/templates/mock.template.ts",
-    "fakeData": "src/templates/fake-data.template.ts"
+    "fakeData": "src/templates/fake-data.template.ts",
+    "entityType": "src/templates/entity-type.template.ts",
+    "entitySchema": "src/templates/entity-schema.template.ts",
+    "entityView": "src/templates/entity-view.template.ts"
   },
   "options": {
     "typesGeneration": {
@@ -63,10 +68,16 @@
       "generateExpressServer": true,
       "includeDelays": true,
       "useStatusCodes": true
-    },
-    "fakesDataGeneration": {
+    },    "fakesDataGeneration": {
       "useFakerJs": true,
       "generateConsistentData": true
+    },
+    "entitiesGeneration": {
+      "generateTypes": true,
+      "generateSchemas": true,
+      "generateViews": true,
+      "viewsForGetResponses": true,
+      "unifiedStructure": true
     }
   }
 }

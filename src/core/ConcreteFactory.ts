@@ -4,26 +4,16 @@
  */
 import { GeneratorFactory } from './AbstractFactory.js';
 import { BaseGenerator } from '../BaseGenerator.js';
-import { TypesGenerator } from '../generators/TypesGenerator.js';
-import { SchemasGenerator } from '../generators/SchemasGenerator.js';
-import { ServicesGenerator } from '../generators/ServicesGenerator.js';
+import { EntitiesGenerator } from '../generators/EntitiesGenerator.js';
 import { HooksGenerator } from '../generators/HooksGenerator.js';
 import { ComponentsGenerator } from '../generators/ComponentsGenerator.js';
-import { ViewsGenerator } from '../generators/ViewsGenerator.js';
+import { ServicesGenerator } from '../generators/ServicesGenerator.js';
 import { MocksGenerator } from '../generators/MocksGenerator.js';
 import { FakesDataGenerator } from '../generators/FakesDataGenerator.js';
 
 export class ConcreteGeneratorFactory extends GeneratorFactory {
-  createTypesGenerator(): BaseGenerator {
-    return new TypesGenerator(this.spec, this.basePath);
-  }
-
-  createSchemasGenerator(): BaseGenerator {
-    return new SchemasGenerator(this.spec, this.basePath);
-  }
-
-  createServicesGenerator(): BaseGenerator {
-    return new ServicesGenerator(this.spec, this.basePath);
+  createEntitiesGenerator(): BaseGenerator {
+    return new EntitiesGenerator(this.spec, this.basePath);
   }
 
   createHooksGenerator(): BaseGenerator {
@@ -34,8 +24,8 @@ export class ConcreteGeneratorFactory extends GeneratorFactory {
     return new ComponentsGenerator(this.spec, this.basePath);
   }
 
-  createViewsGenerator(): BaseGenerator {
-    return new ViewsGenerator(this.spec, this.basePath);
+  createServicesGenerator (): BaseGenerator {
+    return new ServicesGenerator(this.spec, this.basePath);
   }
 
   createMocksGenerator(): BaseGenerator {

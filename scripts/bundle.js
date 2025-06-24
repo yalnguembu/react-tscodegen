@@ -19,7 +19,7 @@ async function createBundle() {
     console.log('Creating optimized production bundle...');
     
     await build({
-      entryPoints: [path.join(__dirname, '../index.ts')],
+      entryPoints: [path.join(__dirname, '../index.js')],
       bundle: true,
       platform: 'node',
       format: 'esm',

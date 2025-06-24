@@ -8,7 +8,7 @@
     "react-tscodegen": "./dist/index.js"
   },
   "scripts": {
-    "build": "tsc && tsc -p tsconfig.root.json",
+    "build": "tsc && tsc",
     "bundle": "node ./scripts/bundle.js",
     "build:prod": "npm run build && npm run bundle",
     "config": "ts-node config-generator.ts",
@@ -26,6 +26,9 @@
     "generate:services": "node dist/index.js services --spec api-specification.yaml --outDir ../generated",
     "generate:hooks": "node dist/index.js hooks --spec api-specification.yaml --outDir ../generated",
     "generate:components": "node dist/index.js components --spec api-specification.yaml --outDir ../generated",
+    "generate:auto-components": "node dist/index.js auto-components --spec ../spec.yml --outDir ../src",
+    "auto-components": "npm run build && node auto-components-cli.js --spec ../spec.yml --outDir ../src",
+    "generate:company": "npm run auto-components",
     "generate:views": "node dist/index.js views --spec api-specification.yaml --outDir ../generated",
     "generate:mocks": "node dist/index.js mocks --spec api-specification.yaml --outDir ../generated",
     "generate:fakes-data": "node dist/index.js fakes-data --spec api-specification.yaml --outDir ../generated",

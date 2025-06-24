@@ -78,6 +78,7 @@ export interface GeneratorOptions {
   hooks?: boolean | string
   services?: boolean | string
   components?: boolean | string
+  autoComponents?: boolean | string
   entities?: boolean | string
   mocks?: boolean | string
   fakesData?: boolean | string
@@ -87,4 +88,4 @@ export interface GeneratorOptions {
   fromAll?: boolean // Flag to indicate that the generator is being called from generateAll
 }
 
-export type GeneratorType = "hooks" | "components" | "mocks" | "fakesData" | "entities" | "services"
+export type GeneratorType = "hooks" | "components" | "autoComponents" | "mocks" | "fakesData" | "entities" | "services"

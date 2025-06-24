@@ -10,6 +10,14 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true
-  },  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "src/templates/*.template.ts"]
+  },
+  "include": [
+    "src/**/*",
+    "index.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/templates/*.template.ts"
+  ]
 }

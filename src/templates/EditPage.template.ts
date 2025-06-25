@@ -6,6 +6,7 @@ import { StandardListPageLayout } from '@/shared/components/layouts/ListPageLayo
 import { CreatePageHeader } from '@/shared/components/CreatePageHeader'
 import { {{entityName}}EditForm } from '../components/{{entityName}}EditForm'
 import { Loader2 } from 'lucide-react'
+// import { toast } from "sonner"
 import { createTranslationHelper } from '@/shared/hooks/useTranslationHelper'
 import { use{{entityName}} } from '../hooks/use{{entityName}}'
 import { Update{{entityName}}Request } from '@/shared/api'
@@ -14,7 +15,7 @@ export function Edit{{entityName}}Page() {
   const navigate = useNavigate()
   const { t } = useTranslation()
   const tc = createTranslationHelper(t)
-  const { id } = useParams({ from: '/{{camelCaseTag}}/$id/edit' })
+  const { id } = useParams({ from: '/_protected/{{camelCaseTag}}s/$id/edit' })
   const { selected{{entityName}}: data, updateMutation, get{{entityName}}Query, isLoading, isError } = use{{entityName}}()
 
   const handleSubmit = (data:  Update{{entityName}}Request) => {
@@ -35,7 +36,7 @@ export function Edit{{entityName}}Page() {
   }, [])
 
   const handleCancel = () => {
-    navigate({ to: '/{{camelCaseTag}}' })
+    navigate({ to: '/_protected/{{camelCaseTag}}s' })
   }
 
   if (isLoading) {
@@ -46,13 +47,17 @@ export function Edit{{entityName}}Page() {
     )
   }
 
-  if (isError || !data) {
+  if (!data) {
     return (
       <div className="container mx-auto py-6 text-center">
         <p>{tc('{{camelCaseTag}}.form.edit.loadError')}</p>
       </div>
     )
   }
+
+  if (isError && error) {
+      // toast.error(t(error))
+    }
 
   return (
     <StandardListPageLayout

@@ -11,7 +11,7 @@ import {
   postApi{{entityName}}Mutation,
   putApi{{entityName}}Mutation,
   deleteApi{{entityName}}ByIdMutation,
-  getApi{{entityName}}DetailByIdOptions,
+  getApi{{entityName}}ByIdOptions,
 } from '@/shared/api/@tanstack/react-query.gen'
 
 export const {{camelCaseTag}}QueryKeys = {
@@ -68,7 +68,7 @@ export const use{{entityName}} = () => {
 
   const get{{entityName}}Query = (id: string) =>
     useQuery({
-      ...getApi{{entityName}}DetailByIdOptions({ path: { id } }),
+      ...getApi{{entityName}}ByIdOptions({ path: { id } }),
       enabled: !!id,
       staleTime: 5 * 60 * 1000,
       select: (data) => {

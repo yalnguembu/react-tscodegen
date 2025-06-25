@@ -61,7 +61,7 @@ export const {{entityName}}Filter: React.FC = () => {
       isLoading={isLoading}
       showResetButton={true}
       showFilterButton={true}
-      className="mb-6"
+      className="mb-4"
       collapsible={true}
       defaultCollapsed={true}
       filterButtonText={tc(\`\${'{{camelCaseTag}}.filter.apply'}\`)}

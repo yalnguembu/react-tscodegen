@@ -1,6 +1,7 @@
 // Create Page Template
 export const CREATE_PAGE_GEN_TEMPLATE = `import React from 'react'
 import { useTranslation } from 'react-i18next'
+// import { toast } from "sonner"
 import { useNavigate } from '@tanstack/react-router'
 import { StandardListPageLayout } from '@/shared/components/layouts/ListPageLayout'
 import { CreatePageHeader } from '@/shared/components/CreatePageHeader'
@@ -13,15 +14,18 @@ export function Create{{entityName}}Page() {
   const navigate = useNavigate()
   const { t } = useTranslation()
   const tc = createTranslationHelper(t)
-const { createMutation } = use{{entityName}}()
+const { createMutation, error } = use{{entityName}}()
 
   const handleSubmit = (data:  Update{{entityName}}Request) => {
     createMutation.mutate(
       { body: data },
       {
         onSuccess: () => {
-          navigate({ to: '/{{camelCaseTag}}' })
+          navigate({ to: '/_protected/{{camelCaseTag}}s' })
         },
+        onError:(error) => {
+          // toast.error(t(error))
+        }
       },
     )
   }

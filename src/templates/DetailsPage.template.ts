@@ -17,16 +17,16 @@ const DetailItem = ({ label, value }: { label: string; value: React.ReactNode })
 );
 
 export function {{entityName}}DetailsPage() {
-  const navigate = useNavigate({ from: '/{{camelCaseTag}}/$id' })
-  const { id } = useParams({ from: '/{{camelCaseTag}}/$id' })
+  const navigate = useNavigate()
+  const { id } = useParams({ from: '/_protected/{{camelCaseTag}}/$id' })
   const {  selected{{entityName}}: data, get{{entityName}}Query, isLoading, isError } = use{{entityName}}()
 
   const handleEdit = () => {
-    navigate({ to: \`/{{camelCaseTag}}/\${id}/edit\` })
+    navigate({ to: \`\/_protected\/{{camelCaseTag}}s/\${id}/edit\` })
   }
 
   const handleBack = () => {
-    navigate({ to: '/{{camelCaseTag}}' })
+    navigate({ to: '/_protected/{{camelCaseTag}}s' })
   }
 
   useEffect(() => {

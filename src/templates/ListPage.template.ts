@@ -2,8 +2,7 @@
 export const LIST_PAGE_GEN_TEMPLATE = `import React from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Alert, AlertDescription } from '@/shared/components/ui/alert'
-import { AlertCircle } from 'lucide-react'
+// import { toast } from "sonner"
 import { StandardListPageLayout } from '@/shared/components/layouts/ListPageLayout'
 import { ListPageHeader } from '../../../shared/components/ListPageHeader'
 import { {{entityName}}Filter } from '../components/{{entityName}}Filter'
@@ -11,7 +10,7 @@ import { {{entityName}}DataGrid } from '../components/{{entityName}}DataGrid'
 import { use{{entityName}} } from '../hooks/use{{entityName}}'
 import { createTranslationHelper } from '@/shared/hooks/useTranslationHelper'
 
-export function {{entityName}}ListPage() {
+export function {{entityName}}sListPage() {
   const navigate = useNavigate()
   const { t } = useTranslation()
   const tc = createTranslationHelper(t)
@@ -29,7 +28,7 @@ export function {{entityName}}ListPage() {
   } = use{{entityName}}()
 
   const handleCreate = () => {
-    navigate({ to: '/{{camelCaseTag}}/create' })
+    navigate({ to: '/_protected/{{camelCaseTag}}s/add' })
   }
 
   const handleImport = () => {
@@ -42,12 +41,7 @@ export function {{entityName}}ListPage() {
 
   const mainContent = () => {
     if (isError && error) {
-      return (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>{typeof error === 'string' ? error : \`Failed to load \${'{{camelCaseTag}}'}. Please try again.\`}</AlertDescription>
-        </Alert>
-      )
+      // toast.error(t(error))
     }
     if (!isLoading && !hasData) {
       return (
@@ -65,7 +59,7 @@ export function {{entityName}}ListPage() {
         </div>
       )
     }
-    return <{{entityName}}Datagrid />
+    return <{{entityName}}DataGrid />
   }
 
   return (

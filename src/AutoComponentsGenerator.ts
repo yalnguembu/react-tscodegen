@@ -183,7 +183,6 @@ export class AutoComponentsGenerator extends BaseGenerator {
       this.generateDatagrid(tag, schemas)
       this.generateFilter(tag, schemas)
       this.generateDetailsPage(tag, schemas)
-      // For hooks, pass all endpoints as an array for compatibility
       this.generateHook(tag, Object.values(endpoints).filter(Boolean))
       this.generateStore(tag)
       this.generateLib(tag, schemas)
@@ -238,17 +237,16 @@ export class AutoComponentsGenerator extends BaseGenerator {
     if (!endpoint || !schemas.createRequest) return
     const variables = {
       tagName: tag,
-      entityName: this.toPascalCase(tag),
+      entityName: tag,
       camelCaseTag: this.toCamelCase(tag),
       createRequestSchema: schemas.createRequest.name,
       formFields: this.generateFormFields(schemas.createRequest.definition),
       zodSchema: this.generateZodSchema(schemas.createRequest.definition),
     }
 
-    console.log("CREATE FORM Variables:", variables)
     const content = TemplateEngine.process(CREATE_FORM_GEN_TEMPLATE, variables)
-    const fileName = `${this.toPascalCase(tag)}CreateForm`
-    this._generatedComponents.set(`features/${this.toCamelCase(tag)}/components/${fileName}.tsx`, content)
+    const fileName = `${tag}CreateForm`
+    this._generatedComponents.set(`features/${this.toKebabCase(tag)}s/components/${fileName}.tsx`, content)
   }
 
   private generateEditForm(tag: string, endpoint: TaggedEndpoint | undefined, schemas: any): void {
@@ -256,7 +254,7 @@ export class AutoComponentsGenerator extends BaseGenerator {
 
     const variables = {
       tagName: tag,
-      entityName: this.toPascalCase(tag),
+      entityName: tag,
       camelCaseTag: this.toCamelCase(tag),
       updateRequestSchema: schemas.updateRequest.name,
       formFields: this.generateFormFields(schemas.updateRequest.definition),
@@ -264,60 +262,71 @@ export class AutoComponentsGenerator extends BaseGenerator {
     }
 
     const content = TemplateEngine.process(EDIT_FORM_GEN_TEMPLATE, variables)
-    const fileName = `${this.toPascalCase(tag)}EditForm`
-    this._generatedComponents.set(`features/${this.toCamelCase(tag)}/components/${fileName}.tsx`, content)
+    const fileName = `${tag}EditForm`
+    this._generatedComponents.set(`features/${this.toKebabCase(tag)}s/components/${fileName}.tsx`, content)
   }
 
   private generateCreatePage(tag: string, schemas: any): void {
     const variables = {
       tagName: tag,
-      entityName: this.toPascalCase(tag),
+      entityName: tag,
       camelCaseTag: this.toCamelCase(tag),
     }
 
     const content = TemplateEngine.process(CREATE_PAGE_GEN_TEMPLATE, variables)
-    const fileName = `Create${this.toPascalCase(tag)}`
-    this._generatedComponents.set(`features/${this.toCamelCase(tag)}/pages/${fileName}.tsx`, content)
+    const fileName = `Create${tag}Page`
+    this._generatedComponents.set(`features/${this.toKebabCase(tag)}s/pages/${fileName}.tsx`, content)
   }
 
   private generateEditPage(tag: string, schemas: any): void {
     const variables = {
       tagName: tag,
-      entityName: this.toPascalCase(tag),
+      entityName: tag,
       camelCaseTag: this.toCamelCase(tag),
     }
 
     const content = TemplateEngine.process(EDIT_PAGE_GEN_TEMPLATE, variables)
-    const fileName = `Edit${this.toPascalCase(tag)}`
-    this._generatedComponents.set(`features/${this.toCamelCase(tag)}/pages/${fileName}.tsx`, content)
+    const fileName = `Edit${tag}Page`
+    this._generatedComponents.set(`features/${this.toKebabCase(tag)}s/pages/${fileName}.tsx`, content)
   }
 
   private generateListPage(tag: string, schemas: any): void {
     const variables = {
       tagName: tag,
-      entityName: this.toPascalCase(tag),
+      entityName: tag,
       camelCaseTag: this.toCamelCase(tag),
     }
 
     const content = TemplateEngine.process(LIST_PAGE_GEN_TEMPLATE, variables)
-    const fileName = `${this.toPascalCase(tag)}List`
-    this._generatedComponents.set(`features/${this.toPascalCase(tag)}/pages/${fileName}.tsx`, content)
+    const fileName = `${tag}sListPage`
+    this._generatedComponents.set(`features/${this.toKebabCase(tag)}s/pages/${fileName}.tsx`, content)
   }
 
   private generateDatagrid(tag: string, schemas: any): void {
     if (!schemas.entity && !schemas.createRequest) return
 
-    const schema = schemas.entity || schemas.createRequest
+    // Try to find the schema for Search{Tag}Response
+    const searchResponseSchemaName = `Search${this.toPascalCase(tag)}Response`
+    const searchResponseSchema = this.spec.components?.schemas?.[searchResponseSchemaName]
+
+    const schemaForColumns =
+      searchResponseSchema ||
+      (schemas.searchResponse && schemas.searchResponse.definition) ||
+      (schemas.entity && schemas.entity.definition) ||
+      (schemas.createRequest && schemas.createRequest.definition)
+
+    if (!schemaForColumns) return
+
     const variables = {
       tagName: tag,
-      entityName: this.toPascalCase(tag),
+      entityName: tag,
       camelCaseTag: this.toCamelCase(tag),
-      columns: this.generateDatagridColumns(schema.definition),
+      columns: this.generateDatagridColumns(schemaForColumns),
     }
 
     const content = TemplateEngine.process(DATAGRID_ELEMENT_GEN_TEMPLATE, variables)
-    const fileName = `${this.toPascalCase(tag)}DataGrid`
-    this._generatedComponents.set(`features/${this.toCamelCase(tag)}/components/${fileName}.tsx`, content)
+    const fileName = `${tag}DataGrid`
+    this._generatedComponents.set(`features/${this.toKebabCase(tag)}s/components/${fileName}.tsx`, content)
   }
 
   private generateFilter(tag: string, schemas: any): void {
@@ -326,32 +335,32 @@ export class AutoComponentsGenerator extends BaseGenerator {
     const schema = schemas.entity || schemas.createRequest
     const variables = {
       tagName: tag,
-      entityName: this.toPascalCase(tag),
+      entityName: tag,
       camelCaseTag: this.toCamelCase(tag),
       filterFields: this.generateFilterFields(schema.definition),
     }
 
     const content = TemplateEngine.process(ELEMENT_FILTER_GEN_TEMPLATE, variables)
-    const fileName = `${this.toPascalCase(tag)}Filter`
-    this._generatedComponents.set(`features/${this.toCamelCase(tag)}/components/${fileName}.tsx`, content)
+    const fileName = `${tag}Filter`
+    this._generatedComponents.set(`features/${this.toKebabCase(tag)}s/components/${fileName}.tsx`, content)
   }
 
   private generateDetailsPage(tag: string, schemas: any): void {
     const variables = {
       tagName: tag,
-      entityName: this.toPascalCase(tag),
+      entityName: tag,
       camelCaseTag: this.toCamelCase(tag),
     }
 
     const content = TemplateEngine.process(DETAILS_PAGE_GEN_TEMPLATE, variables)
-    const fileName = `${this.toPascalCase(tag)}Details`
-    this._generatedComponents.set(`features/${this.toCamelCase(tag)}/pages/${fileName}.tsx`, content)
+    const fileName = `${tag}DetailsPage`
+    this._generatedComponents.set(`features/${this.toKebabCase(tag)}s/pages/${fileName}.tsx`, content)
   }
 
   private generateHook(tag: string, endpoints: TaggedEndpoint[]): void {
     const variables = {
       tagName: tag,
-      entityName: this.toPascalCase(tag),
+      entityName: tag,
       camelCaseTag: this.toCamelCase(tag),
       hasCreate: endpoints.some((e) => e.method === "POST" && !e.path.includes("search")) ? "true" : "",
       hasUpdate: endpoints.some((e) => e.method === "PUT") ? "true" : "",
@@ -361,26 +370,26 @@ export class AutoComponentsGenerator extends BaseGenerator {
     }
 
     const content = TemplateEngine.processConditional(USE_HOOK_GEN_TEMPLATE, variables)
-    const fileName = `use${this.toPascalCase(tag)}`
-    this._generatedComponents.set(`features/${this.toCamelCase(tag)}/hooks/${fileName}.ts`, content)
+    const fileName = `use${tag}`
+    this._generatedComponents.set(`features/${this.toKebabCase(tag)}s/hooks/${fileName}.ts`, content)
   }
 
   private generateStore(tag: string): void {
     const variables = {
       tagName: tag,
-      entityName: this.toPascalCase(tag),
+      entityName: tag,
       camelCaseTag: this.toCamelCase(tag),
     }
     const content = TemplateEngine.process(STORE_GEN_TEMPLATE, variables)
     const fileName = `${this.toCamelCase(tag)}Store`
-    this._generatedComponents.set(`features/${this.toCamelCase(tag)}/stores/${fileName}.ts`, content)
+    this._generatedComponents.set(`features/${this.toKebabCase(tag)}s/stores/${fileName}.ts`, content)
   }
 
   private generateLib(tag: string, schemas: any): void {
     const schema = schemas.entity?.definition || schemas.createRequest?.definition
     if (!schema || !schema.properties) return
 
-    const entityClassName = this.toPascalCase(tag)
+    const entityClassName = tag
     const entityVariableName = this.toCamelCase(tag)
 
     const idField = Object.keys(schema.properties).find((k) => k.toLowerCase() === "id" || k.endsWith("Id")) || Object.keys(schema.properties)[0]
@@ -424,7 +433,7 @@ export class AutoComponentsGenerator extends BaseGenerator {
     }
     const content = TemplateEngine.process(DATA_GRID_ROW_ENTRY_GEN_TEMPLATE, variables)
     const fileName = `${entityClassName}DataGridEntry.ts`
-    this._generatedComponents.set(`features/${entityVariableName}/lib/data-grid/${fileName}`, content)
+    this._generatedComponents.set(`features/${this.toKebabCase(tag)}s/lib/data-grid/${fileName}`, content)
   }
 
   private generateFormFields(schema: SchemaDefinition): string {
@@ -759,16 +768,16 @@ export class AutoComponentsGenerator extends BaseGenerator {
   }
 
   protected toCamelCase(str: string): string {
-    return (
-      str.charAt(0).toLowerCase() +
-      str
-        .slice(1)
-        .replace(/[^a-zA-Z0-9]/g, " ")
-        .replace(/\s+/g, " ")
-        .split(" ")
-        .map((word, index) => (index === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()))
-        .join("")
-    )
+    // If the string contains no non-alphanumeric separators, just lowercase the first character
+    if (!/[^a-zA-Z0-9]/.test(str)) {
+      return str.charAt(0).toLowerCase() + str.slice(1)
+    }
+    return str
+      .replace(/[^a-zA-Z0-9]/g, " ")
+      .replace(/\s+/g, " ")
+      .split(" ")
+      .map((word, index) => (index === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()))
+      .join("")
   }
 
   protected toPascalCase(str: string): string {
@@ -782,5 +791,6 @@ export class AutoComponentsGenerator extends BaseGenerator {
       fs.writeFile(fullPath, content)
       console.log(`Generated: ${filePath}`)
     })
+    console.log(`Files generated: ${this._generatedComponents.size}`);
   }
 }

@@ -30,6 +30,7 @@ export interface EndpointDefinition {
     }
   >
   parameters?: ParameterDefinition[]
+  operationId?: string
 }
 
 export interface SchemaDefinition {

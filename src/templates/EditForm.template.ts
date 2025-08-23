@@ -11,6 +11,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/sha
 import { LoaderIcon } from "lucide-react"
 import { System{{entityName}}Request, {{entityName}}Resource } from "@/shared/api"
 import { zSystem{{entityName}}Request } from "@/shared/api/zod.gen"
+{{relationshipImports}}
+{{relationshipHooks}}
 
 interface {{entityName}}EditFormProps {
   initialData: {{entityName}}Resource
@@ -26,6 +28,8 @@ export const {{entityName}}EditForm: React.FC<{{entityName}}EditFormProps> = ({ 
     resolver: zodResolver(zSystem{{entityName}}Request),
     defaultValues: initialData,
   })
+
+  {{relationshipQuery}}
 
   useEffect(() => {
     form.reset({ ...initialData })

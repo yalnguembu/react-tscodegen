@@ -20,6 +20,22 @@ export interface EndpointsByTag {
   list?: TaggedEndpoint
 }
 
+export interface EndpointTreeNode {
+  path: string
+  method?: string
+  endpoint?: TaggedEndpoint
+  children: Map<string, EndpointTreeNode>
+  isLeaf: boolean
+  tag?: string
+}
+
+export interface EndpointTree {
+  root: EndpointTreeNode
+  getAllEndpoints(): TaggedEndpoint[]
+  getEndpointsByTag(tag: string): TaggedEndpoint[]
+  traverse(callback: (node: EndpointTreeNode, depth: number) => void): void
+}
+
 export interface ExtractedSchemas {
   createRequest?: { name: string; definition: SchemaDefinition }
   updateRequest?: { name: string; definition: SchemaDefinition }
@@ -31,6 +47,37 @@ export interface ExtractedSchemas {
 
 export class EndpointExtractor {
   constructor(private spec: OpenApiSpec) {}
+
+  /**
+   * Build endpoint tree structure from OpenAPI spec
+   */
+  buildEndpointTree(): EndpointTree {
+    const root: EndpointTreeNode = {
+      path: '',
+      children: new Map(),
+      isLeaf: false
+    }
+
+    if (!this.spec.paths) {
+      return this.createEndpointTree(root)
+    }
+
+    Object.entries(this.spec.paths).forEach(([path, pathItem]) => {
+      if (!pathItem) return
+
+      Object.entries(pathItem).forEach(([method, operation]) => {
+        if (!operation || !operation.tags || operation.tags.length === 0) return
+
+        const tag = operation.tags[0]
+        const upperMethod = method.toUpperCase()
+        const endpoint = this.createTaggedEndpoint(tag, upperMethod, path, operation)
+        
+        this.insertEndpointIntoTree(root, path, method, endpoint, tag)
+      })
+    })
+
+    return this.createEndpointTree(root)
+  }
 
   /**
    * Extract endpoints grouped by OpenAPI tags
@@ -185,14 +232,18 @@ export class EndpointExtractor {
       case "POST":
         if (/\/search$/.test(path)) {
           endpointGroup.search = endpoint
-        } else if (/^\/api\/[\w-]+$/.test(path)) {
+        } else if (/^\/[\w-]+$/.test(path) && !path.includes('{')) {
+          // Match paths like /basic-users, /clubs, /coaches, etc. (but not paths with parameters)
+          endpointGroup.create = endpoint
+        } else if (/^\/[\w-]+\/[\w-]+$/.test(path) && !path.includes('{')) {
+          // Match paths like /club-staff, /document-types, etc.
           endpointGroup.create = endpoint
         }
         break
       
       case "PUT":
       case "PATCH":
-        if (/^\/api\/[\w-]+$/.test(path) || /\/[{]id[}]$/.test(path)) {
+        if (/\/[{]id[}]$/.test(path)) {
           endpointGroup.update = endpoint
         }
         break
@@ -204,7 +255,7 @@ export class EndpointExtractor {
           endpointGroup.getById = endpoint
         } else if (/\/dropdown$/.test(path)) {
           endpointGroup.dropdown = endpoint
-        } else if (/^\/api\/[\w-]+$/.test(path) || /\/list$/.test(path)) {
+        } else if (/^\/[\w-]+$/.test(path) || /\/list$/.test(path)) {
           endpointGroup.list = endpoint
         }
         break
@@ -224,5 +275,83 @@ export class EndpointExtractor {
   private extractSchemaNameFromRef(ref: string): string {
     return ref.split("/").pop() || "Unknown"
   }
-  
+
+  /**
+   * Insert endpoint into tree structure
+   */
+  private insertEndpointIntoTree(
+    root: EndpointTreeNode,
+    path: string,
+    method: string,
+    endpoint: TaggedEndpoint,
+    tag: string
+  ): void {
+    const segments = path.split('/').filter(segment => segment !== '')
+    let currentNode = root
+
+    // Traverse/create tree structure for each path segment
+    segments.forEach((segment, index) => {
+      const isLastSegment = index === segments.length - 1
+      
+      if (!currentNode.children.has(segment)) {
+        currentNode.children.set(segment, {
+          path: segment,
+          children: new Map(),
+          isLeaf: false
+        })
+      }
+      
+      currentNode = currentNode.children.get(segment)!
+      
+      if (isLastSegment) {
+        // This is a leaf node containing the actual endpoint
+        if (!currentNode.children.has(method)) {
+          currentNode.children.set(method, {
+            path: method,
+            method,
+            endpoint,
+            tag,
+            children: new Map(),
+            isLeaf: true
+          })
+        }
+      }
+    })
+  }
+
+  /**
+   * Create EndpointTree instance with traversal methods
+   */
+  private createEndpointTree(root: EndpointTreeNode): EndpointTree {
+    return {
+      root,
+      getAllEndpoints(): TaggedEndpoint[] {
+        const endpoints: TaggedEndpoint[] = []
+        this.traverse((node) => {
+          if (node.isLeaf && node.endpoint) {
+            endpoints.push(node.endpoint)
+          }
+        })
+        return endpoints
+      },
+      getEndpointsByTag(tag: string): TaggedEndpoint[] {
+        const endpoints: TaggedEndpoint[] = []
+        this.traverse((node) => {
+          if (node.isLeaf && node.endpoint && node.tag === tag) {
+            endpoints.push(node.endpoint)
+          }
+        })
+        return endpoints
+      },
+      traverse(callback: (node: EndpointTreeNode, depth: number) => void): void {
+        const traverseRecursive = (node: EndpointTreeNode, depth: number) => {
+          callback(node, depth)
+          node.children.forEach(child => {
+            traverseRecursive(child, depth + 1)
+          })
+        }
+        traverseRecursive(this.root, 0)
+      }
+    }
+  }
 }

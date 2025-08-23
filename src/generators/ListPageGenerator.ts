@@ -36,8 +36,7 @@ export class ListPageGenerator extends BaseSpecializedGenerator {
     }
 
     const content = this.processTemplate(LIST_PAGE_GEN_TEMPLATE, variables)
-    const fileName = `${tag}sListPage.tsx`
-    const filePath = `routes/_protected/${this.toKebabCase(tag)}s/pages/${fileName}`
+    const filePath = `routes/_protected/${this.toKebabCase(tag)}s/index.tsx`
 
     return { path: filePath, content }
   }

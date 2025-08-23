@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { StandardListPageLayout } from "@/shared/components/layouts/ListPageLayout"
 import { ListPageHeader } from "@/shared/components/ListPageHeader"
 // import { BaseFilter } from "@/shared/components/filter"
-import { System{{entityName}}Request, System{{entityName}}Resource } from "@/shared/api/types.gen"
+import { {{entityName}}Request, {{entityName}}Resource } from "@/shared/api/types.gen"
 // import { Search{{entityName}}Request, zSearch{{entityName}}Request, Create{{entityName}}Request } from "@/shared/api/types.gen"
 import { {{entityName}}CreateForm } from "@/features/{{camelCaseTag}}s/components/{{entityName}}CreateForm"
 import { DataGrid } from "@/shared/components/data-grid/data-grid"
@@ -21,8 +21,8 @@ import { Alert } from "@/shared/components/ui/alert"
 import DetailsModal from "@/shared/components/DetailsModal"
 // import { Get{{entityName}}sData } from "@/shared/api/types.gen"
 
-type Create{{entityName}}Request = System{{entityName}}Request
-type {{entityName}}Dto = System{{entityName}}Resource
+type Create{{entityName}}Request = {{entityName}}Request
+type {{entityName}}Dto = {{entityName}}Resource
 
 // type {{entityName}}Filters = Get{{entityName}}sData["query"]
 

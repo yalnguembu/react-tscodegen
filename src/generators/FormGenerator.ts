@@ -17,12 +17,10 @@ export class FormGenerator extends BaseSpecializedGenerator {
   generate(context: GenerationContext): GeneratedFile[] {
     const files: GeneratedFile[] = [];
 
-    // Generate create form if create endpoint exists
     if (context.endpoints.create && context.schemas.createRequest) {
       files.push(this.generateCreateForm(context));
     }
 
-    // Generate edit form if update endpoint exists
     if (context.endpoints.update && context.schemas.updateRequest) {
       files.push(this.generateEditForm(context));
     }
@@ -99,7 +97,7 @@ export class FormGenerator extends BaseSpecializedGenerator {
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command"
 import { Button } from "@/components/ui/button"
 import { Check, ChevronsUpDown } from "lucide-react"
-import { cn } from "@/lib/utils"`;
+import { cn } from "@/shared/lib/utils"`;
   }
 
   /**
@@ -159,7 +157,7 @@ const ${entityName}Options = ${entityName}DropdownData && ${entityName}DropdownD
     return uniqueEntities
       .map((entityName) => {
         const hookName = `use${entityName}`;
-        return `import { ${hookName} } from "@/hooks/${hookName}"`;
+        return `import { ${hookName} } from "@/feateures/${entityName.toLowerCase()}/hooks/${hookName}"`;
       })
       .join("\n");
   }

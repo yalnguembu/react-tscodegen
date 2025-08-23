@@ -6,6 +6,7 @@ export interface GenerationContext {
   tag: string
   endpoints: EndpointsByTag
   schemas: ExtractedSchemas
+  pathKey?: string
 }
 
 export interface GeneratedFile {

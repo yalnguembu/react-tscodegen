@@ -5,18 +5,17 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/input"
-import { Checkbox } from "@/shared/components/ui/checkbox"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/shared/components/ui/form"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card"
 import { LoaderIcon } from "lucide-react"
-import { System{{entityName}}Request, {{entityName}}Resource } from "@/shared/api"
-import { zSystem{{entityName}}Request } from "@/shared/api/zod.gen"
+import { {{entityName}}Request, {{entityName}}Resource } from "@/shared/api"
+import { z{{entityName}}Request } from "@/shared/api/zod.gen"
 {{relationshipImports}}
 {{relationshipHooks}}
 
 interface {{entityName}}EditFormProps {
   initialData: {{entityName}}Resource
-  onSubmit: (data: System{{entityName}}Request) => void
+  onSubmit: (data: {{entityName}}Request) => void
   onCancel: () => void
   isProcessing?: boolean
 }
@@ -24,8 +23,8 @@ interface {{entityName}}EditFormProps {
 export const {{entityName}}EditForm: React.FC<{{entityName}}EditFormProps> = ({ initialData, onSubmit, onCancel, isProcessing = false }) => {
   const { t } = useTranslation()
 
-  const form = useForm<System{{entityName}}Request>({
-    resolver: zodResolver(zSystem{{entityName}}Request),
+  const form = useForm<{{entityName}}Request>({
+    resolver: zodResolver(z{{entityName}}Request),
     defaultValues: initialData,
   })
 

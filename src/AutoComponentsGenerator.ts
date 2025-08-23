@@ -2,7 +2,7 @@ import { BaseGenerator } from "./BaseGenerator.js"
 import { FileSystemAPI } from "./FileSystem.js"
 import { OpenApiSpec } from "./types.js"
 import path from "path"
-import { EndpointExtractor } from "./generators/ExtractorUtils.js"
+import { EndpointExtractor, EndpointTreeNode } from "./generators/ExtractorUtils.js"
 import { GeneratorRegistry } from "./generators/GeneratorRegistry.js"
 import { GenerationContext } from "./generators/BaseSpecializedGenerator.js"
 
@@ -103,55 +103,77 @@ export class AutoComponentsGenerator extends BaseGenerator {
     this.registry.removeGenerator(generatorClass)
   }
 
-
   /**
-   * Main generation method using the new modular approach
+   * Main generation method using tree-based endpoint traversal
    */
   generate(): Map<string, string> {
-    console.log("🚀 Generating auto components from OpenAPI tags...")
+    console.log("🚀 Generating auto components using tree-based traversal...")
     this._generatedComponents.clear()
 
-    // Extract endpoints by tag using the new extractor
-    const endpointsByTag = this.extractor.extractEndpointsByTag()
-    const tags = Object.keys(endpointsByTag)
-
-    console.log(`📊 Found ${tags.length} tags: ${tags.join(", ")}`)
-
-    // Process each tag
-    tags.forEach((tag) => {
-      console.log(`🏷️  Processing tag: ${tag}`)
+    const endpointTree = this.extractor.buildEndpointTree()
+    const pathGroupsFromTree = new Map<string, Map<string, any>>()
+    
+    console.log("🌳 Traversing endpoint tree structure...")
+    endpointTree.traverse((node: EndpointTreeNode, depth: number) => {
+      const indent = '  '.repeat(depth)
       
-      const endpoints = endpointsByTag[tag]
-      const schemas = this.extractor.extractSchemasForTag(tag, endpoints)
-      
-      // Create generation context
-      const context: GenerationContext = {
-        tag,
-        endpoints,
-        schemas
-      }
-
-      // Get applicable generators for this context
-      const applicableGenerators = this.registry.getApplicableGenerators(context)
-      console.log(`⚙️  Running ${applicableGenerators.length} generators for ${tag}`)
-
-      // Run each applicable generator
-      applicableGenerators.forEach(generator => {
-        try {
-          const generatedFiles = generator.generate(context)
-          
-          // Add generated files to the component map
-          generatedFiles.forEach(file => {
-            this._generatedComponents.set(file.path, file.content)
-            console.log(`✅ Generated: ${file.path}`)
-          })
-        } catch (error) {
-          console.error(`❌ Error generating files with ${generator.constructor.name} for tag ${tag}:`, error)
+      if (node.isLeaf && node.endpoint && node.tag) {
+        console.log(`${indent}📋 Found endpoint: ${node.endpoint.method} ${node.endpoint.path} [${node.tag}]`)
+        
+        const pathKey = this.extractPathKey(node.endpoint.path)
+        if (!pathGroupsFromTree.has(pathKey)) {
+          pathGroupsFromTree.set(pathKey, new Map())
         }
+        
+        const pathGroup = pathGroupsFromTree.get(pathKey)!
+        if (!pathGroup.has(node.tag)) {
+          pathGroup.set(node.tag, {})
+        }
+        
+        const tagGroup = pathGroup.get(node.tag)
+        this.categorizeEndpointInTree(tagGroup, node.endpoint, node.endpoint.method, node.endpoint.path)
+      } else if (!node.isLeaf) {
+        console.log(`${indent}📁 Directory: ${node.path || 'root'}`)
+      }
+    })
+
+    const pathKeys = Array.from(pathGroupsFromTree.keys())
+    console.log(`📊 Collected ${pathKeys.length} API path structures: ${pathKeys.join(", ")}`)
+
+    pathGroupsFromTree.forEach((tagGroups, pathKey) => {
+      console.log(`🛤️  Processing path structure: ${pathKey}`)
+      
+      tagGroups.forEach((endpoints, tag) => {
+        console.log(`  🏷️  Processing tag: ${tag} for path: ${pathKey}`)
+        
+        const schemas = this.extractor.extractSchemasForTag(tag, endpoints)
+        
+        const context: GenerationContext = {
+          tag,
+          endpoints,
+          schemas,
+          pathKey: pathKey
+        }
+
+        const applicableGenerators = this.registry.getApplicableGenerators(context)
+        console.log(`    ⚙️  Running ${applicableGenerators.length} generators for ${tag} on path ${pathKey}`)
+
+        applicableGenerators.forEach(generator => {
+          try {
+            const generatedFiles = generator.generate(context)
+            
+            generatedFiles.forEach(file => {
+              this._generatedComponents.set(file.path, file.content)
+              console.log(`    ✅ Generated: ${file.path}`)
+            })
+          } catch (error) {
+            console.error(`    ❌ Error generating files with ${generator.constructor.name} for tag ${tag} on path ${pathKey}:`, error)
+          }
+        })
       })
     })
 
-    console.log(`🎉 Generation complete! Created ${this._generatedComponents.size} files`)
+    console.log(`🎉 Tree-based generation complete! Created ${this._generatedComponents.size} files`)
     return this._generatedComponents
   }
 
@@ -182,35 +204,38 @@ export class AutoComponentsGenerator extends BaseGenerator {
   }
 
   /**
-   * Get available tags from the specification
+   * Get available tags from the specification using tree traversal
    */
   getAvailableTags(): string[] {
-    const endpointsByTag = this.extractor.extractEndpointsByTag()
-    return Object.keys(endpointsByTag).sort()
+    const endpointTree = this.extractor.buildEndpointTree()
+    const tags = new Set<string>()
+    
+    endpointTree.traverse((node: EndpointTreeNode) => {
+      if (node.isLeaf && node.tag) {
+        tags.add(node.tag)
+      }
+    })
+    
+    return Array.from(tags).sort()
   }
 
   /**
-   * Get available endpoints from the specification
+   * Get available endpoints from the specification using tree traversal
    */
   getAvailableEndpoints(tag?: string): Array<{path: string, method: string, tag: string}> {
+    const endpointTree = this.extractor.buildEndpointTree()
     const endpoints: Array<{path: string, method: string, tag: string}> = []
     
-    if (!this.spec.paths) return endpoints
-    
-    Object.entries(this.spec.paths).forEach(([path, pathItem]) => {
-      if (!pathItem) return
-      Object.entries(pathItem).forEach(([method, operation]) => {
-        if (operation && typeof operation === 'object' && operation.tags) {
-          const operationTag = operation.tags[0]
-          if (!tag || operationTag === tag) {
-            endpoints.push({
-              path,
-              method: method.toUpperCase(),
-              tag: operationTag
-            })
-          }
+    endpointTree.traverse((node: EndpointTreeNode) => {
+      if (node.isLeaf && node.endpoint && node.tag) {
+        if (!tag || node.tag === tag) {
+          endpoints.push({
+            path: node.endpoint.path,
+            method: node.endpoint.method,
+            tag: node.tag
+          })
         }
-      })
+      }
     })
     
     return endpoints.sort((a, b) => {
@@ -218,5 +243,66 @@ export class AutoComponentsGenerator extends BaseGenerator {
       if (a.path !== b.path) return a.path.localeCompare(b.path)
       return a.method.localeCompare(b.method)
     })
+  }
+
+  /**
+   * Extract the main API resource path key from a full endpoint path
+   */
+  private extractPathKey(fullPath: string): string {
+    const segments = fullPath.replace(/^\//, '').split('/')
+    
+    // For paths like /api/users, /api/users/{id}, /api/users/search
+    // Extract the main resource name (e.g., 'users')
+    if (segments.length >= 2 && segments[0] === 'api') {
+      return segments[1].replace(/[{}\[\]]/g, '') // Remove parameter brackets
+    }
+    
+    // For the actual spec patterns like /basic-users, /club-staff, /document-types
+    // Use the full path as the key (minus parameters)
+    const mainSegment = segments[0] || 'unknown'
+    return mainSegment.replace(/[{}\[\]]/g, '') // Remove parameter brackets
+  }
+
+  /**
+   * Helper method to categorize endpoints in tree structure
+   */
+  private categorizeEndpointInTree(
+    endpointGroup: any,
+    endpoint: any,
+    method: string,
+    path: string
+  ): void {
+    switch (method) {
+      case "POST":
+        if (/\/search$/.test(path)) {
+          endpointGroup.search = endpoint
+        } else if (/^\/[\w-]+$/.test(path) && !path.includes('{')) {
+          // Match paths like /basic-users, /clubs, /coaches, etc. (but not paths with parameters)
+          endpointGroup.create = endpoint
+        } else if (/^\/[\w-]+\/[\w-]+$/.test(path) && !path.includes('{')) {
+          // Match paths like /club-staff, /document-types, etc.
+          endpointGroup.create = endpoint
+        }
+        break
+      
+      case "PUT":
+      case "PATCH":
+        if (/\/[{]id[}]$/.test(path)) {
+          endpointGroup.update = endpoint
+        }
+        break
+      
+      case "GET":
+        if (/\/detail\/[{]id[}]$/.test(path)) {
+          endpointGroup.details = endpoint
+        } else if (/\/[{]id[}]$/.test(path)) {
+          endpointGroup.getById = endpoint
+        } else if (/\/dropdown$/.test(path)) {
+          endpointGroup.dropdown = endpoint
+        } else if (/^\/[\w-]+$/.test(path) || /\/list$/.test(path)) {
+          endpointGroup.list = endpoint
+        }
+        break
+    }
   }
 }

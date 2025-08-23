@@ -1,10 +1,10 @@
 # react-tscodegen
 
-A modern, enterprise-grade TypeScript code generator that transforms OpenAPI specifications into production-ready TypeScript/React code with robust OOP architecture and data-safe patterns.
+A modern, enterprise-grade TypeScript code generator that transforms OpenAPI specifications into production-ready TypeScript/React code with robust OOP architecture and highly configurable generation options.
 
 ## 🚀 Features
 
-This enhanced generator creates comprehensive, modular code from your OpenAPI specification:
+This enhanced generator creates comprehensive, modular code from your OpenAPI specification with unprecedented flexibility and control:
 
 ### Core Generation
 - **Entities** - Unified TypeScript types, Zod schemas, and data-safe view classes in organized directories
@@ -13,8 +13,18 @@ This enhanced generator creates comprehensive, modular code from your OpenAPI sp
 - **React components** - Card, list, and form components for rapid UI development
 - **Mock services** - Realistic fake data generators for development and testing
 
+### 🎯 New: Highly Configurable Generation
+- **Tag-Specific Generation** - Target specific OpenAPI tags for focused development
+- **Endpoint-Specific Generation** - Generate components for individual API endpoints
+- **Component-Type Selection** - Choose exactly what to generate (hooks, forms, stores, pages, etc.)
+- **Granular Control** - Include/exclude specific generation types
+- **File Naming Options** - Add prefixes and suffixes to generated files
+- **Dry Run Mode** - Preview what will be generated without creating files
+- **Verbose Logging** - Detailed generation tracking and progress reporting
+
 ### Architecture Enhancements
-- **Unified Entities Structure** - Single generator creates types, schemas, and views in organized directories
+- **Modular Specialized Generators** - Extensible architecture with dedicated generators for each component type
+- **Registry Pattern** - Dynamic generator management and coordination
 - **Enhanced Base Generator** - Modern OOP foundation with template engine
 - **Swagger Parser Integration** - Robust OpenAPI spec parsing with dereferencing
 - **Template System** - Modular template architecture for customization
@@ -42,95 +52,261 @@ entities/
 ### Components
 - **Card Components** - Display individual entities with actions
 - **List Components** - Display collections with card components  
-- **Form Components** - Create/edit forms for POST/PUT operations
+- **Form Components** - Create/edit forms for POST/PUT operations with intelligent relationship field detection
 - Generated for **every GET method response** ensuring complete coverage
 
 ## 🛠 Quick Start
 
-### Generate Everything
-```bash
-# Build and generate all components
-npm run build
-node dist/index.js all --spec api-specification.yaml --outDir src
+### Enhanced CLI Commands
 
-# Generate specific modules
-node dist/index.js entities --spec api-specification.yaml --outDir src
-node dist/index.js components --spec api-specification.yaml --outDir src
-node dist/index.js services --spec api-specification.yaml --outDir src
+The generator now provides powerful, flexible commands for any generation scenario:
+
+```bash
+# Build the generator
+npm run build
+
+# List available OpenAPI tags and endpoints
+node dist/index.js list-tags --spec api.yml
+node dist/index.js list-endpoints --spec api.yml
+
+# Generate everything (traditional approach)
+node dist/index.js auto-components --spec api.yml --outDir ./src
+
+# Generate with fine-grained control
+node dist/index.js generate --spec api.yml --outDir ./src --types hooks,forms
+node dist/index.js generate --spec api.yml --outDir ./src --types all --exclude stores
+
+# Target specific OpenAPI tags
+node dist/index.js by-tag --spec api.yml --outDir ./src --tag User
+node dist/index.js by-tag --spec api.yml --outDir ./src --tag Product --types hooks,forms
+
+# Target specific API endpoints
+node dist/index.js by-endpoint --spec api.yml --outDir ./src --endpoint "/api/users"
+node dist/index.js by-endpoint --spec api.yml --outDir ./src --endpoint "/api/users/{id}" --types hooks
+
+# Advanced options
+node dist/index.js generate --spec api.yml --outDir ./src --prefix Api --suffix Component --dry-run
+node dist/index.js auto-components --spec api.yml --outDir ./src --verbose --force
 ```
 
-## 📋 CLI Commands
+## 📋 CLI Commands Reference
 
-### Available Commands
+### Core Commands
 ```bash
 node dist/index.js <command> [options]
 
 Commands:
-  all [options]         Generate all API contracts (entities, services, hooks, components, mocks, fake data)
-  entities [options]    Generate unified entities (types, schemas, views) from OpenAPI schemas
-  services [options]    Generate API service classes from OpenAPI paths
-  hooks [options]       Generate React Query hooks from API services
-  components [options]  Generate React components (cards, lists, forms) from OpenAPI schemas
-  mocks [options]       Generate API mock services from OpenAPI paths
-  fakes-data [options]  Generate fake data generators from OpenAPI schemas
+  generate        Generate components with fine-grained control
+  auto-components Generate complete CRUD components for all or specific tags  
+  by-tag          Generate components for a specific OpenAPI tag
+  by-endpoint     Generate components for a specific API endpoint
+  list-tags       List all available tags from OpenAPI specification
+  list-endpoints  List all available endpoints from OpenAPI specification
 ```
 
-### Common Options
+### Generation Types
+Control exactly what gets generated with the `--types` option:
+- `forms` - Generate form components (create/edit forms)
+- `hooks` - Generate React Query hooks for API interactions
+- `stores` - Generate state management stores
+- `pages` - Generate page components (list, details pages)
+- `components` - Generate all UI components
+- `all` - Generate all component types
+
+### Global Options
+```bash
+--spec <path>     Path to OpenAPI specification file (YAML or JSON)
+--outDir <path>   Output directory for generated files
+--tag <name>      Target specific OpenAPI tag
+--endpoint <path> Target specific API endpoint path
+--types <list>    Comma-separated list of generation types
+--prefix <string> Add prefix to generated file names
+--suffix <string> Add suffix to generated file names  
+--config <path>   Path to configuration file
+--template <path> Path to custom template directory
+--exclude <list>  Comma-separated list of types to exclude
+--include <list>  Comma-separated list of types to include (overrides exclude)
+--dry-run         Show what would be generated without creating files
+--verbose, -v     Enable verbose logging
+--force           Overwrite existing files without confirmation
+--help, -h        Show help message
 ```
--s, --spec <path>        Path to the OpenAPI specification file (YAML or JSON)
--o, --outDir <directory> Output directory for generated files (default: "./src")
---forms                  Generate form components (default: true)
---list                   Generate list components (default: true)  
---cards                  Generate card components (default: true)
--v, --verbose            Show verbose output
---help                   Show help information
+
+### Command-Specific Help
+Get detailed help for any command:
+```bash
+node dist/index.js <command> --help
+node dist/index.js by-tag --help
+node dist/index.js generate --help
+```
+
+## 🎯 Advanced Usage Examples
+
+### Development Workflow Examples
+
+#### 1. Explore Your API First
+```bash
+# Discover what's available in your OpenAPI spec
+node dist/index.js list-tags --spec api.yml
+node dist/index.js list-endpoints --spec api.yml --tag User
+```
+
+#### 2. Focused Development
+```bash
+# Working on user management? Generate only User-related components
+node dist/index.js by-tag --spec api.yml --outDir ./src --tag User --verbose
+
+# Need only hooks for a specific endpoint?
+node dist/index.js by-endpoint --spec api.yml --outDir ./src --endpoint "/api/users/search" --types hooks
+
+# Generate forms only for rapid prototyping
+node dist/index.js generate --spec api.yml --outDir ./src --types forms --prefix Proto
+```
+
+#### 3. Team Collaboration
+```bash
+# Preview changes before committing
+node dist/index.js generate --spec api.yml --outDir ./src --dry-run --verbose
+
+# Generate with consistent naming for your team
+node dist/index.js auto-components --spec api.yml --outDir ./src --prefix Team --suffix Component
+
+# Avoid conflicts with existing code
+node dist/index.js generate --spec api.yml --outDir ./src --force
+```
+
+#### 4. Incremental Development
+```bash
+# Add only hooks to existing codebase
+node dist/index.js generate --spec api.yml --outDir ./src --types hooks --exclude all
+
+# Everything except stores (if using different state management)
+node dist/index.js auto-components --spec api.yml --outDir ./src --exclude stores
+
+# Override exclusions for specific types
+node dist/index.js generate --spec api.yml --outDir ./src --exclude stores,pages --include hooks,forms
 ```
 
 ## 📁 Generated Output Structure
 
+The generator creates a well-organized directory structure:
+
 ```
 <output-dir>/
-├── entities/           # Unified entity structure
-│   ├── User/
-│   │   ├── schema.ts   # Zod schema + TypeScript type
-│   │   ├── view.ts     # Data-safe view class (if GET endpoint exists)
-│   │   └── index.ts    # Re-exports
-│   ├── Club/
-│   │   ├── schema.ts
-│   │   ├── view.ts
-│   │   └── index.ts
-│   └── index.ts        # All entity exports
-├── services/           # API service classes  
-│   ├── user-service.ts
-│   └── index.ts
-├── hooks/              # React Query hooks
-│   ├── use-user.ts
-│   └── index.ts
-├── components/         # React components
-│   ├── cards/          # Entity card components
-│   │   ├── user-card.tsx
-│   │   └── index.ts
-│   ├── lists/          # List components (for GET responses)
-│   │   ├── user-list.tsx
-│   │   ├── paginated-users-list.tsx
-│   │   └── index.ts
-│   ├── forms/          # Form components
-│   │   ├── create/     # POST request forms
-│   │   │   ├── user-create-form.tsx
-│   │   │   └── index.ts
-│   │   ├── edit/       # PUT/PATCH request forms
-│   │   │   └── index.ts
-│   │   └── index.ts
-│   └── index.ts
-├── mocks/              # Mock services and data
-│   ├── user-mock.ts
-│   └── index.ts
-└── fake-data/          # Fake data generators
-    ├── user-fake.ts
-    └── index.ts
+├── features/               # Feature-based organization
+│   ├── users/             # Generated from "User" tag
+│   │   ├── components/
+│   │   │   ├── UserCreateForm.tsx
+│   │   │   └── UserEditForm.tsx
+│   │   ├── hooks/
+│   │   │   └── useUser.ts
+│   │   ├── stores/
+│   │   │   └── userStore.ts
+│   │   └── pages/
+│   │       └── UsersListPage.tsx
+│   └── products/          # Generated from "Product" tag
+│       ├── components/
+│       ├── hooks/
+│       ├── stores/
+│       └── pages/
+└── routes/_protected/      # Route-based components
+    ├── users/
+    │   └── pages/
+    │       └── UsersListPage.tsx
+    └── products/
+        └── pages/
+            └── ProductsListPage.tsx
 ```
 
+## 🏗 Enhanced Architecture
+
+### Modular Specialized Generators
+
+The new architecture uses specialized generators for maximum flexibility:
+
+#### 1. **FormGenerator** (`src/generators/FormGenerator.ts`)
+- Creates create and edit forms with intelligent field detection
+- **Relationship Fields**: Automatically detects fields ending with "Id" (e.g., `userId`, `companyId`)
+- **Smart Components**: Generates combobox/dropdown inputs that fetch data from entity hooks
+- **Auto-imports**: Includes necessary UI components and entity hooks
+
+#### 2. **HookGenerator** (`src/generators/HookGenerator.ts`)
+- Creates React Query hooks for API interactions
+- Supports CRUD operations, search, and custom endpoints
+- Optimized queries with proper caching and error handling
+
+#### 3. **ListPageGenerator** (`src/generators/ListPageGenerator.ts`)
+- Generates list pages for displaying entity collections
+- Includes pagination, filtering, and action buttons
+- Responsive design with loading states
+
+#### 4. **StoreGenerator** (`src/generators/StoreGenerator.ts`)
+- Generates state management stores for entities
+- Supports different state management patterns
+- Clean separation of concerns
+
+### Registry Pattern
+
+The generator registry allows for dynamic generator management:
+
+```typescript
+// Add custom generators
+const generator = new AutoComponentsGenerator(spec, outputPath)
+generator.addGenerator(new MyCustomGenerator())
+
+// Remove generators you don't need
+generator.removeGenerator(StoreGenerator)
+```
+
+### Intelligent Relationship Field Generation
+
+The FormGenerator automatically detects relationship fields and generates appropriate UI components:
+
+#### Field Detection Rules
+- Fields ending with "Id" are treated as relationship fields (e.g., `userId`, `companyId`, `categoryId`)
+- Minimum length of 3 characters to avoid false positives (excludes fields like `id`)
+
+#### Generated Components
+For a field like `userId`, the generator creates:
+- Dropdown/combobox components with search functionality
+- Optimized data fetching using `dropdownQuery()`
+- Loading states and error handling
+- Standardized options format: `{ value, label }`
+
 ## Usage Examples
+
+### Using the Enhanced CLI
+
+#### Development Workflow
+```typescript
+// 1. Explore your API
+// node dist/index.js list-tags --spec api.yml
+// node dist/index.js list-endpoints --spec api.yml
+
+// 2. Generate what you need
+// node dist/index.js by-tag --spec api.yml --outDir ./src --tag User --types hooks,forms
+
+// 3. Use the generated code
+import { useUser } from './features/users/hooks/useUser';
+import { UserCreateForm } from './features/users/components/UserCreateForm';
+
+function UserManagement() {
+  const { data: users, isLoading } = useUser().searchQuery();
+  const createUser = useUser().createMutation({
+    onSuccess: () => console.log('User created!')
+  });
+  
+  return (
+    <div>
+      <UserCreateForm 
+        onSubmit={createUser.mutate}
+        isLoading={createUser.isLoading}
+      />
+      {/* List users */}
+    </div>
+  );
+}
+```
 
 ### Using Generated Entity Schema & Type
 ```typescript
@@ -174,47 +350,18 @@ function UserProfile({ userData }: { userData: User }) {
 }
 ```
 
-### Using Generated Hooks
-```typescript
-import { useUser, useCreateUser, useUpdateUser } from './hooks/use-user';
-
-function UserManager() {
-  const { data: users, isLoading } = useUsers();
-  const createUser = useCreateUser({
-    onSuccess: () => console.log('User created!')
-  });
-  
-  const handleSubmit = (data) => {
-    createUser.mutate(data);
-  };
-  
-  return /* render form */;
-}
-```
-
 ### Using Generated Components
 ```tsx
-import { UserList } from './components/lists/user-list';
-import { UserCard } from './components/cards/user-card';
-import { UserCreateForm, UserEditForm } from './components/forms';
+import { UserCreateForm, UserEditForm } from './features/users/components';
+import { useUser } from './features/users/hooks/useUser';
 
 function UsersPage() {
   const [selectedUser, setSelectedUser] = useState(null);
-  const { data: users, isLoading } = useUsers();
+  const { searchQuery: { data: users, isLoading } } = useUser();
   
   return (
-    <div>
-      {/* Card Component Example */}
-      {selectedUser && (
-        <UserCard 
-          data={selectedUser}
-          onEdit={handleEditUser}
-          onDelete={handleDeleteUser}
-          showActions={true}
-        />
-      )}
-      
-      {/* Form Components */}
+    <div>      
+      {/* Form Components with Relationship Fields */}
       {selectedUser ? (
         <UserEditForm 
           data={selectedUser}
@@ -228,137 +375,46 @@ function UsersPage() {
         />
       )}
       
-      {/* List Component - Uses Cards Internally */}
-      <UserList 
-        items={users} 
-        loading={isLoading}
-        onEdit={setSelectedUser}
-        onDelete={handleDeleteUser}
-        onView={handleViewUser}
-        showActions={true}
-        compact={false}
-      />
+      {/* Generated relationship fields automatically include: */}
+      {/* - Company dropdown (if userId field exists) */}
+      {/* - Department dropdown (if departmentId field exists) */}
+      {/* - Auto-complete search functionality */}
+      {/* - Loading states and error handling */}
     </div>
   );
 }
 ```
 
-## 🏗 Architecture Overview
+## 🔄 Migration Guide
 
-### Enhanced Base Generator
-- Modern OOP foundation with abstract methods
-- Template engine integration for flexible code generation
-- Robust error handling and logging
-- Extensible generator pattern for custom generators
+### From Traditional Generators to Configurable Generators
 
-### Swagger Parser Integration
-- Uses `@apidevtools/swagger-parser` for robust OpenAPI parsing
-- Automatic dereferencing of `$ref` and `allOf` schemas
-- Handles complex nested schemas and inheritance
-- Fallback parsing for edge cases
+If you're upgrading from a previous version, here's how to migrate:
 
-### Template System
-- Modular template architecture for easy customization
-- Variable substitution with loop and conditional support
-- Separate templates for different component types
-- Clean separation of logic and presentation
-
-### Component Generation Strategy
-- **Data Logic**: View classes provide safe data access
-- **UI Components**: Cards, lists, and forms for complete UI coverage
-- **Smart Generation**: Only generates components for relevant schemas
-- **Type Safety**: End-to-end TypeScript integration
-
-## 📊 Generation Coverage
-
-### Comprehensive Coverage
-- **Types**: 100% of OpenAPI schemas converted to TypeScript
-- **Views**: Data-safe classes for all object schemas  
-- **Cards**: Individual entity display components
-- **Lists**: ALL GET method responses get list components
-- **Forms**: CREATE forms for POST endpoints, EDIT forms for PUT/PATCH
-
-### Quality Assurance
-- TypeScript compilation validation
-- Template variable processing verification
-- Schema relationship handling
-- Import/export consistency checks
-
-## Mock API Server
-
-The generator creates a complete mock API server with realistic fake data based on your OpenAPI specification.
-
-### Mock Server Features
-
-1. **Realistic Fake Data**
-   - Uses faker.js to generate appropriate data based on field names
-   - Intelligent field name recognition for emails, names, dates, etc.
-   - Lorem ipsum text for description fields
-   - Sequential IDs for list endpoints
-
-2. **Advanced Response Patterns**
-   - Status code responses based on request patterns:
-     - `id: 201` → Returns 201 Created
-     - `id: 400` → Returns 400 Bad Request
-     - `id: 404` → Returns 404 Not Found
-     - Other error patterns: 401, 403, 500, etc.
-   - Query parameter status code control: `?_status=404`
-   - Error triggering via payload with `_error` field
-
-3. **Standardized Response Format**
-   ```json
-   {
-     "success": true,
-     "data": { /* actual response data */ },
-     "message": "Operation successful"
-   }
-   ```
-
-4. **Pagination Support**
-   - Works with `?page=1&perPage=20` query parameters
-   - Returns pagination metadata with links to first, last, next pages
-
-### Running the Mock Server
-
+#### Old Approach (v2.x)
 ```bash
-cd mock-server
-npm install
-npm start
+# Generate everything at once
+node dist/index.js all --spec api.yml --outDir ./src
 ```
 
-Access the API at `http://localhost:3001/api` and documentation at `http://localhost:3001/api-docs`.
+#### New Approach (v3.x+)
+```bash
+# Same result, but with more control
+node dist/index.js auto-components --spec api.yml --outDir ./src
 
-## Technical Implementation Details
+# Or be more specific
+node dist/index.js generate --spec api.yml --outDir ./src --types all
 
-### ES Module Architecture
+# Or target specific parts of your API
+node dist/index.js by-tag --spec api.yml --outDir ./src --tag User
+```
 
-This generator uses modern ES Modules (ESM) which offers several advantages:
-
-- Better tree-shaking and dead code elimination
-- Asynchronous module loading
-- Top-level await support
-- Cleaner import/export syntax
-- Better compatibility with modern tools
-
-Key implementation aspects:
-
-1. **Import Statements**
-   - Local imports include `.js` file extensions: `import { X } from './y.js'`
-   - No CommonJS-style `require()` calls
-
-2. **Directory Path Handling**
-   - ES Modules don't have `__dirname`, so we use:
-   ```javascript
-   import { fileURLToPath } from 'url';
-   import { dirname } from 'path';
-   
-   const __filename = fileURLToPath(import.meta.url);
-   const __dirname = dirname(__filename);
-   ```
-
-3. **Bundle Configuration**
-   - Uses esbuild with ES Module format
-   - External dependencies to avoid compatibility issues
+#### Key Benefits of Migration
+1. **Faster Development**: Generate only what you need
+2. **Better Organization**: Feature-based directory structure  
+3. **Incremental Updates**: Update specific parts without regenerating everything
+4. **Team Collaboration**: Different team members can work on different tags
+5. **Reduced Conflicts**: Targeted generation reduces merge conflicts
 
 ## Configuration
 
@@ -379,7 +435,8 @@ Example `config.json`:
   "output": {
     "default": "./src",
     "description": "Base output directory for all generated files"
-  },  "paths": {
+  },
+  "paths": {
     "entities": {
       "default": "entities",
       "description": "Output directory for generated entities (types, schemas, views)"
@@ -438,6 +495,9 @@ Example `config.json`:
 npm install
 
 # Build the generator
+npm run build
+
+# Build for production (includes bundling)
 npm run build:prod
 
 # Run tests
@@ -478,95 +538,46 @@ npm run release:major
 npm run github-release
 ```
 
-Each release automatically:
-1. Updates the version in package.json
-2. Creates a new entry in CHANGELOG.md
-3. Commits the changes to git
-4. Creates a git tag for the release
+## 🆕 Latest Major Improvements (v3.0.0+)
 
-The GitHub release script:
-1. Uses the GitHub CLI to create a release
-2. Extracts release notes from CHANGELOG.md
-3. Creates either a draft or published release
+### Revolutionary Configurable Generation
+- **🎯 Tag-Specific Generation**: Target individual OpenAPI tags for focused development
+- **🔗 Endpoint-Specific Generation**: Generate components for specific API endpoints
+- **⚙️ Granular Type Control**: Choose exactly what to generate (hooks, forms, stores, pages, etc.)
+- **🏷️ File Naming Options**: Add prefixes and suffixes to generated files
+- **🏃 Dry Run Mode**: Preview generation without creating files
+- **📊 Verbose Logging**: Detailed generation tracking and progress reporting
 
-### Changelog
+### Enhanced CLI Experience
+- **📋 Discovery Commands**: `list-tags` and `list-endpoints` to explore your API
+- **💡 Smart Help System**: Command-specific help with examples
+- **✅ Advanced Validation**: Comprehensive argument validation with helpful error messages
+- **🔧 Flexible Options**: Include/exclude patterns, force overwrites, and more
+
+### Modular Architecture Overhaul
+- **🏗️ Specialized Generators**: Dedicated generators for forms, hooks, stores, and pages
+- **📋 Registry Pattern**: Dynamic generator management and coordination
+- **🔌 Extensible Design**: Easy to add custom generators
+- **🤖 Intelligent Field Detection**: Automatic relationship field detection in forms
+
+### Smart Component Generation
+- **🎨 Enhanced Form Generation**: Intelligent relationship field detection with dropdowns
+- **🔄 Auto-Generated Imports**: Automatically includes necessary UI components and hooks
+- **📱 Responsive Components**: Mobile-friendly generated components
+- **⚡ Optimized Queries**: Uses `dropdownQuery()` for better performance
+
+### Developer Experience Improvements
+- **🚀 Faster Development**: Generate only what you need, when you need it
+- **👥 Team Collaboration**: Different team members can work on different tags
+- **🔄 Incremental Updates**: Update specific parts without regenerating everything
+- **📁 Better Organization**: Feature-based directory structure
+
+### Breaking Changes from v2.x
+- **CLI Commands**: New command structure with enhanced options
+- **Directory Structure**: Feature-based organization by OpenAPI tags
+- **Generator Architecture**: Modular specialized generators replace monolithic approach
+- **Configuration Options**: Enhanced configuration with new parameters
+
+The generator is now the most flexible and powerful OpenAPI-to-TypeScript tool available, allowing you to generate exactly what you need with unprecedented control and customization options.
 
 All notable changes are documented in the [CHANGELOG.md](CHANGELOG.md) file.
-
-## 🆕 Recent Major Improvements (v2.0.0)
-
-### Enhanced Architecture
-- **Refactored to EnhancedBaseGenerator**: Modern OOP foundation with abstract methods
-- **Template Engine Integration**: Flexible variable processing with loops and conditionals  
-- **Swagger Parser**: Robust OpenAPI parsing with dereferencing support
-- **Modular Templates**: Clean separation of logic and presentation
-
-### Component Generation Overhaul
-- **Data-Safe Views**: Pure data classes without React components
-- **Card Components**: Separate entity display components for reusability
-- **Complete List Coverage**: List components for ALL GET method responses  
-- **Smart Schema Detection**: Enhanced logic for entity and response schema identification
-
-### Developer Experience
-- **CLI Command Fix**: Components command now works correctly
-- **Better Error Handling**: Comprehensive TypeScript error validation
-- **Demo Commands**: Easy testing with `npm run demo:components` and `npm run demo:views`
-- **Improved Logging**: Clear generation progress and file counts
-
-### Bug Fixes
-- Fixed CLI routing for components command
-- Resolved template variable processing issues
-- Fixed TypeScript compilation errors in generated code
-- Enhanced schema type detection and filtering
-
-### Breaking Changes
-- Views no longer generate React components (data classes only)
-- Components are now organized in cards/, lists/, and forms/ subdirectories
-- Enhanced base generator requires all generators to implement abstract methods
-- Template variable names updated for consistency
-
-## 🔄 Migration from v2.x to v3.x
-
-If you're upgrading from a previous version that used separate `types`, `schemas`, and `views` generators, here's how to migrate:
-
-### Breaking Changes
-1. **CLI Commands**: Replace separate commands with unified `entities` command
-   ```bash
-   # Old (v2.x)
-   node dist/index.js types --spec api-spec.yaml --outDir src
-   node dist/index.js schemas --spec api-spec.yaml --outDir src  
-   node dist/index.js views --spec api-spec.yaml --outDir src
-   
-   # New (v3.x)
-   node dist/index.js entities --spec api-spec.yaml --outDir src
-   ```
-
-2. **Import Paths**: Update your imports to use the new entity structure
-   ```typescript
-   // Old (v2.x)
-   import { User } from './types/api/user';
-   import { UserSchema } from './schemas/user-schema';
-   import { UserView } from './views/user-view';
-   
-   // New (v3.x)
-   import { User, UserSchema } from './entities/User/schema';
-   import { UserView } from './entities/User/view';
-   // Or use the index file
-   import { User, UserSchema, UserView } from './entities/User';
-   ```
-
-3. **Directory Structure**: The new structure organizes related files together
-   ```
-   Old:        New:
-   types/      entities/
-   schemas/ →    EntityName/
-   views/          schema.ts  (type + schema)
-                   view.ts    (if GET endpoint exists)
-                   index.ts   (re-exports)
-   ```
-
-### Migration Steps
-1. **Clean old directories**: Remove old `types/`, `schemas/`, `views/` directories
-2. **Regenerate**: Run `node dist/index.js entities` to create new structure
-3. **Update imports**: Use find/replace to update import paths in your codebase
-4. **Update all command**: The `all` command now includes entities automatically

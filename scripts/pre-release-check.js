@@ -53,6 +53,38 @@ const checks = [
     }
   },
   {
+    name: 'CLI Help Command',
+    run: () => {
+      try {
+        execSync('node dist/index.js --help', { stdio: 'pipe' });
+        return { success: true };
+      } catch (error) {
+        return {
+          success: false,
+          message: 'CLI help command failed. Fix the CLI help functionality before releasing.'
+        };
+      }
+    }
+  },
+  {
+    name: 'CLI Commands Availability',
+    run: () => {
+      const commands = ['generate', 'auto-components', 'by-tag', 'by-endpoint', 'list-tags', 'list-endpoints'];
+      
+      for (const command of commands) {
+        try {
+          execSync(`node dist/index.js ${command} --help`, { stdio: 'pipe' });
+        } catch (error) {
+          return {
+            success: false,
+            message: `CLI command '${command}' failed. Fix the CLI command functionality before releasing.`
+          };
+        }
+      }
+      return { success: true };
+    }
+  },
+  {
     name: 'Package.json version',
     run: () => {
       const packageJsonPath = path.join(__dirname, '../package.json');

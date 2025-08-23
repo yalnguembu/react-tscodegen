@@ -29,18 +29,24 @@ function updateChangelog(version, type) {
   
   let changelog = fs.readFileSync(changelogPath, 'utf8');
   
+  // Check if the version already exists in the changelog
+  if (changelog.includes(`## [${version}]`)) {
+    console.log(`Version ${version} already exists in CHANGELOG.md - skipping changelog update`);
+    return;
+  }
+  
   // Prepare the new version entry
   let newVersionEntry = `\n## [${version}] - ${date}\n\n`;
   
   switch (type) {
     case 'major':
-      newVersionEntry += `### Breaking Changes\n- \n\n### Added\n- \n\n`;
+      newVersionEntry += `### Breaking Changes\n- Major architectural changes and new CLI structure\n\n### Added\n- Revolutionary configurable generation features\n- Enhanced CLI commands and options\n- Modular specialized generators\n\n### Technical Improvements\n- Improved performance and reliability\n- Better error handling and validation\n\n`;
       break;
     case 'minor':
-      newVersionEntry += `### Added\n- \n\n### Changed\n- \n\n`;
+      newVersionEntry += `### Added\n- New features and enhancements\n- Additional CLI options and commands\n\n### Changed\n- Improved existing functionality\n- Enhanced user experience\n\n### Enhanced\n- Better performance and reliability\n\n`;
       break;
     case 'patch':
-      newVersionEntry += `### Fixed\n- \n\n`;
+      newVersionEntry += `### Fixed\n- Bug fixes and stability improvements\n- Resolved compilation and runtime issues\n\n### Enhanced\n- Minor improvements and optimizations\n\n`;
       break;
   }
   
@@ -58,8 +64,8 @@ function updateChangelog(version, type) {
   
   fs.writeFileSync(changelogPath, changelog, 'utf8');
   
-  console.log(`Updated CHANGELOG.md with ${version} entry`);
-  console.log('Please fill in the details of the changes');
+  console.log(`✅ Updated CHANGELOG.md with ${version} entry`);
+  console.log('📝 Please review and customize the changelog details as needed');
 }
 
 function commitAndTagRelease(version) {

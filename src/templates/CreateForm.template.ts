@@ -12,6 +12,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/sha
 import { LoaderIcon } from "lucide-react"
 import { {{entityName}}Request } from "@/shared/api"
 import { z{{entityName}}Request } from "@/shared/api/zod.gen"
+{{relationshipImports}}
+{{relationshipHooks}}
 
 interface {{entityName}}CreateFormProps {
   onSubmit: (data: {{entityName}}Request) => void
@@ -29,6 +31,8 @@ export const {{entityName}}CreateForm: React.FC<{{entityName}}CreateFormProps> =
       ...defaultValues,
     },
   })
+
+  {{relationshipQuery}}
 
   return (
     <Card className="w-full max-w-4xl mx-auto">
@@ -57,4 +61,4 @@ export const {{entityName}}CreateForm: React.FC<{{entityName}}CreateFormProps> =
     </Card>
   )
 }
-`
+`;

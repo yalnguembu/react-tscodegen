@@ -30,7 +30,20 @@ function extractVersionEntry(version) {
     versionEnd = content.length;
   }
   
-  return content.substring(versionStart, versionEnd).trim();
+  let versionEntry = content.substring(versionStart, versionEnd).trim();
+  
+  // Clean up the version entry for better GitHub formatting
+  versionEntry = versionEntry
+    // Remove the version header since GitHub will add its own
+    .replace(/^## \[.*?\] - \d{4}-\d{2}-\d{2}/, '')
+    // Clean up extra whitespace
+    .trim()
+    // Ensure proper spacing after headers
+    .replace(/###\s+/g, '### ')
+    // Add proper spacing between sections
+    .replace(/\n\n### /g, '\n\n### ');
+  
+  return versionEntry;
 }
 
 /**

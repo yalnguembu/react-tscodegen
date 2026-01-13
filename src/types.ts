@@ -34,13 +34,13 @@ export interface EndpointDefinition {
 }
 
 export interface SchemaDefinition {
-  type?: string // Made optional since it's not always explicitly defined
+  type?: string
   properties?: Record<string, any>
   required?: string[]
   items?: SchemaDefinition
   enum?: string[]
   format?: string
-  allOf?: (SchemaDefinition | SchemaReference)[] // Added for composition patterns
+  allOf?: (SchemaDefinition | SchemaReference)[]
 }
 
 export interface SchemaReference {
@@ -75,7 +75,7 @@ export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH"
 export interface GeneratorOptions {
   spec?: string
   output?: string
-  outDir?: string // Added to support both parameter names
+  outDir?: string
   hooks?: boolean | string
   services?: boolean | string
   components?: boolean | string
@@ -83,10 +83,10 @@ export interface GeneratorOptions {
   entities?: boolean | string
   mocks?: boolean | string
   fakesData?: boolean | string
-  input?: string // Path to input files (for hooks generator)
-  forms?: boolean // Flag to generate form components
-  list?: boolean // Flag to generate list components
-  fromAll?: boolean // Flag to indicate that the generator is being called from generateAll
+  input?: string
+  forms?: boolean
+  list?: boolean
+  fromAll?: boolean
 }
 
 export type GeneratorType = "hooks" | "components" | "autoComponents" | "mocks" | "fakesData" | "entities" | "services"

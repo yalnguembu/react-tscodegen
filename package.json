@@ -1,54 +1,32 @@
 {
   "name": "react-tscodegen",
   "version": "4.0.0",
-  "type": "module",
-  "description": "Modern TypeScript/React code generator from OpenAPI specifications with enhanced component generation, data-safe views, and robust OOP architecture",
+  "description": "Modern React TypeScript code generator from OpenAPI specs with intelligent layout selection",
   "main": "dist/index.js",
-  "bin": {
-    "react-tscodegen": "./dist/index.js"
-  },
+  "type": "module",
   "scripts": {
     "build": "tsc",
-    "bundle": "node ./scripts/bundle.js",
-    "build:prod": "npm run build && npm run bundle",
-    "config": "ts-node config-generator.ts",
-    "start": "node --experimental-specifier-resolution=node ./generator.js",
-    "version": "node --experimental-specifier-resolution=node ./dist/index.js version",
-    "prepare-release": "node --experimental-specifier-resolution=node ./scripts/prepare-release.js",
-    "release:patch": "node --experimental-specifier-resolution=node ./scripts/release.js patch",
-    "release:minor": "node --experimental-specifier-resolution=node ./scripts/release.js minor",
-    "release:major": "node --experimental-specifier-resolution=node ./scripts/release.js major",
-    "prerelease": "node --experimental-specifier-resolution=node ./scripts/pre-release-check.js",
-    "github-release": "node --experimental-specifier-resolution=node ./scripts/github-release.js",
-    "generate": "node --experimental-specifier-resolution=node ./dist/index.js",
-    "generate:all": "node dist/index.js all --spec api-specification.yaml --outDir ../generated",
-    "generate:auto-components": "node dist/index.js auto-components --spec ../spec.yml --outDir ../src",
-    "generate:by-tag": "node dist/index.js by-tag --spec ../spec.yml --outDir ../src --tag",
-    "generate:by-endpoint": "node dist/index.js by-endpoint --spec ../spec.yml --outDir ../src --endpoint",
-    "list-tags": "node dist/index.js list-tags --spec ../spec.yml",
-    "list-endpoints": "node dist/index.js list-endpoints --spec ../spec.yml",
-    "demo:help": "npm run build && node dist/index.js --help",
-    "demo:list-tags": "npm run build && node dist/index.js list-tags --spec api-specification.yaml",
-    "demo:by-tag": "npm run build && node dist/index.js by-tag --spec api-specification.yaml --outDir ./demo-output --tag User --dry-run --verbose",
-    "demo:generate": "npm run build && node dist/index.js generate --spec api-specification.yaml --outDir ./demo-output --types hooks,forms --dry-run --verbose",
-    "test:cli": "npm run build && node dist/index.js --help && node dist/index.js generate --help && node dist/index.js by-tag --help",
-    "test:release": "node --experimental-specifier-resolution=node ./scripts/test-release.js",
-    "clean:generated": "rm -rf src/types src/schemas src/services src/hooks src/components src/views src/mocks src/fakes-data",
-    "clean:demo": "rm -rf demo-output"
+    "generate": "node dist/index.js",
+    "dev": "tsc --watch",
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
+  "keywords": [
+    "openapi",
+    "typescript",
+    "react",
+    "code-generator",
+    "tanstack-query",
+    "zustand",
+    "shadcn-ui"
+  ],
+  "author": "",
+  "license": "MIT",
   "dependencies": {
-    "@apidevtools/swagger-parser": "^12.0.0",
-    "commander": "^10.0.1",
-    "js-yaml": "^4.1.0",
-    "swagger-parser": "^10.0.3",
-    "yargs": "^17.7.2",
-    "zod": "^3.22.4"
+    "js-yaml": "^4.1.0"
   },
   "devDependencies": {
-    "@types/js-yaml": "^4.0.9",
-    "@types/node": "^20.10.5",
-    "@types/yargs": "^17.0.32",
-    "esbuild": "^0.25.5",
-    "typescript": "^5.3.3"
+    "@types/js-yaml": "^4.0.5",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
   }
 }

@@ -1,7 +1,3 @@
-/**
- * Enhanced Base Generator with improved OOP design
- * Implements Template Method Pattern and provides better abstraction
- */
 import { FileSystemAPI } from "./FileSystem.js"
 import { OpenApiSpec, SchemaDefinition } from "./types.js"
 import SwaggerParser from "@apidevtools/swagger-parser"
@@ -10,7 +6,6 @@ import fs from "fs"
 import { fileURLToPath } from "url"
 import { dirname } from "path"
 
-// Get the equivalent of __dirname in ESM
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 
@@ -38,10 +33,10 @@ export abstract class BaseGenerator {
   constructor(spec: OpenApiSpec, basePath: string) {
     this.spec = spec
     this.basePath = basePath
-    this.config = this.getDefaultConfig() // Initialize with default first
-    this.loadConfig() // Then load from file if available
-    this.context = this.createInitialContext() // Initialize context
-    this.initializeContext() // Then complete initialization
+    this.config = this.getDefaultConfig()
+    this.loadConfig()
+    this.context = this.createInitialContext()
+    this.initializeContext()
   }
 
   private createInitialContext(): GenerationContext {
@@ -49,14 +44,10 @@ export abstract class BaseGenerator {
       spec: this.spec,
       basePath: this.basePath,
       config: this.config,
-      outputDirectory: this.basePath, // Will be updated in initializeContext
+      outputDirectory: this.basePath,
     }
   }
-  /**
-   * Template method - defines the skeleton of the generation process
-   * Subclasses can override specific steps but not the overall structure
-   * NOTE: This method should not be overridden - use performGeneration() instead
-   */
+
   public generate(): Map<string, string> {
     this.validateSpec()
     this.preprocessData()
@@ -65,10 +56,6 @@ export abstract class BaseGenerator {
     return result
   }
 
-  /**
-   * Template method for saving files
-   * NOTE: This method should not be overridden - use generateFiles() instead
-   */
   public saveFiles(fs: FileSystemAPI): void {
     this.prepareOutputDirectory(fs)
     this.generateFiles(fs)
@@ -76,39 +63,28 @@ export abstract class BaseGenerator {
     this.finalizeSaving(fs)
   }
 
-  // Abstract methods that subclasses must implement
   protected abstract performGeneration(): Map<string, string>
   protected abstract generateFiles(fs: FileSystemAPI): void
 
-  // Hook methods that subclasses can override
   protected validateSpec(): void {
     if (!this.spec || !this.spec.components || !this.spec.components.schemas) {
       throw new Error("Invalid OpenAPI specification provided")
     }
   }
 
-  protected preprocessData(): void {
-    // Default implementation - can be overridden
-  }
+  protected preprocessData(): void { }
 
-  protected postprocessResult(result: Map<string, string>): void {
-    // Default implementation - can be overridden
-  }
+  protected postprocessResult(result: Map<string, string>): void { }
 
   protected prepareOutputDirectory(fs: FileSystemAPI): void {
     const outputDir = this.getOutputDirectory()
     fs.ensureDirectoryExists(outputDir)
   }
 
-  protected createIndexFiles(fs: FileSystemAPI): void {
-    // Default implementation - can be overridden by subclasses
-  }
+  protected createIndexFiles(fs: FileSystemAPI): void { }
 
-  protected finalizeSaving(fs: FileSystemAPI): void {
-    // Default implementation - can be overridden
-  }
+  protected finalizeSaving(fs: FileSystemAPI): void { }
 
-  // Utility methods
   protected loadConfig(): void {
     try {
       const configPath = path.resolve(__dirname, "../config.json")
@@ -158,24 +134,17 @@ export abstract class BaseGenerator {
     const configPath = typeof this.config.paths?.[generatorKey] === "string" ? this.config.paths[generatorKey] : generatorKey
     return path.join(this.basePath, configPath)
   }
-  /**
-   * Dereference the OpenAPI spec to resolve all $ref and allOf schemas
-   * This ensures that complex schemas like those using allOf are properly resolved
-   */
+
   protected async dereferenceSpec(spec: OpenApiSpec): Promise<OpenApiSpec> {
     try {
       const dereferencedSpec = await SwaggerParser.dereference(spec as any)
       return dereferencedSpec as unknown as OpenApiSpec
     } catch (error) {
       console.warn("Failed to dereference spec:", error)
-      return spec // Fallback to original spec
+      return spec
     }
   }
 
-  /**
-   * Initialize the spec with proper dereferencing
-   * This should be called after construction when async operations are possible
-   */
   public async initializeSpec(): Promise<void> {
     this.spec = await this.dereferenceSpec(this.spec)
     this.context.spec = this.spec
@@ -246,7 +215,6 @@ export abstract class BaseGenerator {
     }
   }
 
-  // Observer pattern support
   private observers: GeneratorObserver[] = []
 
   addObserver(observer: GeneratorObserver): void {
@@ -265,18 +233,12 @@ export abstract class BaseGenerator {
   }
 }
 
-/**
- * Observer interface for generator events
- */
 export interface GeneratorObserver {
   onGeneratorEvent(event: string, data?: any): void
 }
 
-/**
- * Concrete observer for logging generator events
- */
 export class LoggingObserver implements GeneratorObserver {
-  constructor(private verbose: boolean = false) {}
+  constructor(private verbose: boolean = false) { }
 
   onGeneratorEvent(event: string, data?: any): void {
     if (this.verbose) {

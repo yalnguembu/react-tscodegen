@@ -1,6 +1,8 @@
 import { BaseSpecializedGenerator, GenerationContext, GeneratedFile } from "./BaseSpecializedGenerator.js"
-import { USE_HOOK_GEN_TEMPLATE } from "../templates/Hook.template.js"
-import { TaggedEndpoint } from "./ExtractorUtils.js"
+import HOOK_LIST_TEMPLATE from "../templates/hooks/HookList.template.js"
+import HOOK_MUTATIONS_TEMPLATE from "../templates/hooks/HookMutations.template.js"
+import HOOK_OPTIONS_TEMPLATE from "../templates/hooks/HookOptions.template.js"
+import HOOK_DETAIL_TEMPLATE from "../templates/hooks/HookDetail.template.js"
 
 export class HookGenerator extends BaseSpecializedGenerator {
   protected fileType = "hooks"
@@ -12,51 +14,92 @@ export class HookGenerator extends BaseSpecializedGenerator {
 
   generate(context: GenerationContext): GeneratedFile[] {
     const files: GeneratedFile[] = []
-    
-    files.push(this.generateHook(context))
+    const { tag } = context
+    const entityName = this.toPascalCase(tag)
+    const camelCaseTag = this.toCamelCase(tag)
+
+    files.push(this.generateListHook(entityName, camelCaseTag))
+
+    files.push(this.generateMutationsHook(entityName, camelCaseTag))
+
+    const optionsHook = this.generateOptionsHook(entityName, camelCaseTag, context)
+    if (optionsHook) {
+      files.push(optionsHook)
+    }
+
+    files.push(this.generateDetailHook(entityName, camelCaseTag))
 
     return files
   }
 
-  private generateHook(context: GenerationContext): GeneratedFile {
-    const { tag, endpoints } = context
-    
-    // Convert endpoints to array for analysis
-    const endpointArray: TaggedEndpoint[] = Object.values(endpoints).filter(Boolean) as TaggedEndpoint[]
+  private generateListHook(entityName: string, camelCaseTag: string): GeneratedFile {
+    const content = this.processTemplate(HOOK_LIST_TEMPLATE, {
+      entityName,
+      camelCaseTag,
+    })
 
-    const variables = {
-      tagName: tag,
-      entityName: tag,
-      camelCaseTag: this.toCamelCase(tag),
-      hasCreate: this.hasEndpointType(endpointArray, "POST", (path) => !path.includes("search")) ? "true" : "",
-      hasUpdate: this.hasEndpointType(endpointArray, "PUT") || this.hasEndpointType(endpointArray, "PATCH") ? "true" : "",
-      hasDelete: this.hasEndpointType(endpointArray, "DELETE") ? "true" : "",
-      hasGet: this.hasEndpointType(endpointArray, "GET", (path) => path.includes("{id}")) ? "true" : "",
-      hasSearch: this.hasEndpointType(endpointArray, "POST", (path) => path.includes("search")) ? "true" : "",
-      hasList: this.hasEndpointType(endpointArray, "GET", (path) => !path.includes("{id}")) ? "true" : ""
-    }
-
-    const content = this.processConditionalTemplate(USE_HOOK_GEN_TEMPLATE, variables)
-    const fileName = `use${tag}.ts`
-    const filePath = `features/${this.toKebabCase(tag)}s/hooks/${fileName}`
+    const fileName = `use${entityName}List.ts`
+    const filePath = `features/${camelCaseTag}/hooks/${fileName}`
 
     return { path: filePath, content }
   }
 
-  private hasEndpointType(
-    endpoints: TaggedEndpoint[], 
-    method: string, 
-    pathCondition?: (path: string) => boolean
-  ): boolean {
-    return endpoints.some(endpoint => {
-      const methodMatches = endpoint.method === method
-      if (!methodMatches) return false
-      
-      if (pathCondition) {
-        return pathCondition(endpoint.path)
-      }
-      
-      return true
+  private generateMutationsHook(entityName: string, camelCaseTag: string): GeneratedFile {
+    const content = this.processTemplate(HOOK_MUTATIONS_TEMPLATE, {
+      entityName,
+      camelCaseTag,
     })
+
+    const fileName = `use${entityName}Mutations.ts`
+    const filePath = `features/${camelCaseTag}/hooks/${fileName}`
+
+    return { path: filePath, content }
+  }
+
+  private generateOptionsHook(entityName: string, camelCaseTag: string, context: GenerationContext): GeneratedFile | null {
+    const optionsImports = `    getApi${entityName}GetAllStatusOptions,
+    getApi${entityName}GetAllTypeOptions,`
+
+    const optionsQueries = `    const getAll${entityName}StatusQuery = () =>
+        // eslint-disable-next-line react-hooks/rules-of-hooks
+        useQuery({
+            ...getApi${entityName}GetAllStatusOptions(),
+            staleTime: 10 * 60 * 1000,
+        })
+
+    const getAll${entityName}TypesQuery = () =>
+        // eslint-disable-next-line react-hooks/rules-of-hooks
+        useQuery({
+            ...getApi${entityName}GetAllTypeOptions(),
+            staleTime: 10 * 60 * 1000,
+        })`
+
+    const optionsReturns = `        getAll${entityName}StatusQuery,
+        getAll${entityName}TypesQuery,`
+
+    const content = this.processTemplate(HOOK_OPTIONS_TEMPLATE, {
+      entityName,
+      camelCaseTag,
+      optionsImports,
+      optionsQueries,
+      optionsReturns,
+    })
+
+    const fileName = `use${entityName}Options.ts`
+    const filePath = `features/${camelCaseTag}/hooks/${fileName}`
+
+    return { path: filePath, content }
+  }
+
+  private generateDetailHook(entityName: string, camelCaseTag: string): GeneratedFile {
+    const content = this.processTemplate(HOOK_DETAIL_TEMPLATE, {
+      entityName,
+      camelCaseTag,
+    })
+
+    const fileName = `use${entityName}Detail.ts`
+    const filePath = `features/${camelCaseTag}/hooks/${fileName}`
+
+    return { path: filePath, content }
   }
 }

@@ -16,17 +16,14 @@ export class DataGridGenerator extends BaseSpecializedGenerator {
         const entityName = this.toPascalCase(tag)
         const camelCaseTag = this.toCamelCase(tag)
 
-        const schema = schemas.entity || schemas.searchResponse
+        const schema = schemas.searchResponse
         if (!schema) {
             return []
         }
 
         const columnHeaders = this.generateColumnHeaders(schema, camelCaseTag)
-
-        const listViewCells = this.generateListViewCells(schema, camelCaseTag)
-
+        const listViewCells = this.generateListViewCells(schema)
         const gridViewCells = this.generateGridViewCells(schema, camelCaseTag)
-
         const iconImports = this.generateIconImports(schema)
 
         const content = this.processTemplate(DATAGRID_TEMPLATE, {
@@ -60,7 +57,7 @@ export class DataGridGenerator extends BaseSpecializedGenerator {
         }).join(",\n")
     }
 
-    private generateListViewCells(schema: any, camelCaseTag: string): string {
+    private generateListViewCells(schema: any): string {
         if (!schema.definition?.properties) return ""
 
         const fields = this.fieldDetector.filterRelevantFields(schema.definition)

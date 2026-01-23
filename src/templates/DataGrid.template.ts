@@ -60,7 +60,7 @@ export const {{entityName}}DataGrid: React.FC<{{entityName}}DataGridProps> = ({
   const navigate = useNavigate()
 
   const columnHeaders: DataGridColumnHeader<Search{{entityName}}Response>[] = [
-{{columnHeaders}}
+{{columnHeaders}},
     {
       key: "actions",
       label: t("{{camelCaseTag}}.actions.more"),

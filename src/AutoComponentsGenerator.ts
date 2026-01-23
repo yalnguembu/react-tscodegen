@@ -248,7 +248,9 @@ export class AutoComponentsGenerator extends BaseGenerator {
 
       case "PUT":
       case "PATCH":
-        if (/\/[{]id[}]$/.test(path)) {
+        if (/^\/[\w-]+$/.test(path) && !path.includes('{')) {
+          endpointGroup.update = endpoint
+        } else if (/^\/[\w-]+\/[\w-]+$/.test(path) && !path.includes('{')) {
           endpointGroup.update = endpoint
         }
         break

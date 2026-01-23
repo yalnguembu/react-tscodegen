@@ -146,10 +146,10 @@ export class EndpointExtractor {
     }
 
     if (endpoints.search?.responseSchema) {
-      const schema = this.getSchemaByName(endpoints.search.responseSchema)
+      const schema = this.getSchemaByName(`Search${tag}Response`)
       if (schema) {
         schemas.searchResponse = {
-          name: endpoints.search.responseSchema,
+          name: `Search${tag}Response`,
           definition: schema
         }
       }

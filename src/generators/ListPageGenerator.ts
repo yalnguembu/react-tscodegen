@@ -24,9 +24,9 @@ export class ListPageGenerator extends BaseSpecializedGenerator {
     const schema = schemas.createRequest || schemas.entity
     const fieldCount = schema ? this.fieldDetector.countRelevantFields(schema.definition) : 0
     const layout = LayoutSelector.selectFormLayout(fieldCount)
-    const shouldHaveCreateFrom = Boolean(context.endpoints.update && context.schemas.updateRequest)
-    const shouldHaveEditFrom = Boolean(context.endpoints.update && (context.schemas.updateRequest || context.schemas.createRequest))
-
+    const shouldHaveCreateFrom = !!context.endpoints.create && !!context.schemas.createRequest
+    const shouldHaveEditFrom = !!context.endpoints.update && (!!context.schemas.updateRequest || !!context.schemas.createRequest)
+    console.log(context.endpoints.update, context.schemas.updateRequest)
     if (layout.pagePattern === PagePatternType.SINGLE_PAGE_CRUD) {
       files.push(this.generateSinglePageCrudList(entityName, camelCaseTag, shouldHaveCreateFrom, shouldHaveEditFrom))
     } else {
